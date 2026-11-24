@@ -24,8 +24,8 @@ Scanned: `~/.config/opencode/skills`, `~/.claude/skills`, `~/.agents/skills`.
 | 13 | ask-matt | ~/.agents/skills | 3,148 | 23 |  |
 | 14 | wayfinder | ~/.agents/skills | 3,102 | 52 |  |
 | 15 | impeccable | ~/.agents/skills | 2,940 | 150 |  |
-| 16 | my-tutor | ~/.config/opencode/skills | 2,905 | 99 | `~/.claude/skills/my-tutor/SKILL.md` |
-| 17 | my-roadmap-management | ~/.config/opencode/skills | 2,897 | 88 | `~/.claude/skills/my-roadmap-management/SKILL.md` |
+| 16 | my-roadmap-management | ~/.config/opencode/skills | 2,912 | 88 | `~/.claude/skills/my-roadmap-management/SKILL.md` |
+| 17 | my-tutor | ~/.config/opencode/skills | 2,905 | 99 | `~/.claude/skills/my-tutor/SKILL.md` |
 | 18 | writing-for-agents | ~/.agents/skills | 2,721 | 31 |  |
 | 19 | import-memory | ~/.claude/skills | 2,672 | 39 |  |
 | 20 | teach | ~/.agents/skills | 2,433 | 17 |  |
@@ -38,19 +38,19 @@ Scanned: `~/.config/opencode/skills`, `~/.claude/skills`, `~/.agents/skills`.
 | 27 | setup-ts-deep-modules | ~/.agents/skills | 1,886 | 52 |  |
 | 28 | setup-matt-pocock-skills | ~/.agents/skills | 1,881 | 51 |  |
 | 29 | build-awwwards-quality-sites | ~/.agents/skills | 1,804 | 131 |  |
-| 30 | code-review | ~/.agents/skills | 1,680 | 108 |  |
-| 31 | triage | ~/.agents/skills | 1,639 | 36 |  |
-| 32 | built-in-browser | ~/.claude/skills | 1,632 | 209 |  |
-| 33 | codebase-design | ~/.agents/skills | 1,611 | 70 |  |
-| 34 | improve-codebase-architecture | ~/.agents/skills | 1,507 | 39 |  |
-| 35 | writing-shape | ~/.agents/skills | 1,480 | 23 |  |
-| 36 | chrome-browser | ~/.claude/skills | 1,470 | 192 |  |
-| 37 | to-tickets | ~/.agents/skills | 1,453 | 65 |  |
-| 38 | my-md-tables | ~/.config/opencode/skills | 1,398 | 111 | `~/.claude/skills/my-md-tables/SKILL.md` |
-| 39 | my-git-squasher | ~/.config/opencode/skills | 1,386 | 51 | `~/.claude/skills/my-git-squasher/SKILL.md` |
-| 40 | find-skills | ~/.agents/skills | 1,368 | 79 |  |
-| 41 | de-slop | ~/.claude/skills | 1,348 | 138 |  |
-| 42 | my-status | ~/.config/opencode/skills | 1,264 | 56 | `~/.claude/skills/my-status/SKILL.md` |
+| 30 | my-status | ~/.config/opencode/skills | 1,752 | 58 | `~/.claude/skills/my-status/SKILL.md` |
+| 31 | code-review | ~/.agents/skills | 1,680 | 108 |  |
+| 32 | triage | ~/.agents/skills | 1,639 | 36 |  |
+| 33 | built-in-browser | ~/.claude/skills | 1,632 | 209 |  |
+| 34 | codebase-design | ~/.agents/skills | 1,611 | 70 |  |
+| 35 | improve-codebase-architecture | ~/.agents/skills | 1,507 | 39 |  |
+| 36 | writing-shape | ~/.agents/skills | 1,480 | 23 |  |
+| 37 | chrome-browser | ~/.claude/skills | 1,470 | 192 |  |
+| 38 | to-tickets | ~/.agents/skills | 1,453 | 65 |  |
+| 39 | my-md-tables | ~/.config/opencode/skills | 1,398 | 111 | `~/.claude/skills/my-md-tables/SKILL.md` |
+| 40 | my-git-squasher | ~/.config/opencode/skills | 1,386 | 51 | `~/.claude/skills/my-git-squasher/SKILL.md` |
+| 41 | find-skills | ~/.agents/skills | 1,368 | 79 |  |
+| 42 | de-slop | ~/.claude/skills | 1,348 | 138 |  |
 | 43 | writing-beats | ~/.agents/skills | 1,213 | 31 |  |
 | 44 | chief-of-staff | ~/.agents/skills | 1,182 | 22 |  |
 | 45 | retro | ~/.agents/skills | 1,092 | 13 |  |
@@ -71,8 +71,8 @@ Scanned: `~/.config/opencode/skills`, `~/.claude/skills`, `~/.agents/skills`.
 | 60 | context7-mcp | ~/.agents/skills | 681 | 70 |  |
 | 61 | grilling | ~/.agents/skills | 638 | 40 |  |
 | 62 | loop-me | ~/.agents/skills | 630 | 22 |  |
-| 63 | git-guardrails-claude-code | ~/.agents/skills | 578 | 68 |  |
-| 64 | my-project-memory-setup | ~/.config/opencode/skills | 572 | 55 | `~/.claude/skills/my-project-memory-setup/SKILL.md` |
+| 63 | my-project-memory-setup | ~/.config/opencode/skills | 602 | 55 | `~/.claude/skills/my-project-memory-setup/SKILL.md` |
+| 64 | git-guardrails-claude-code | ~/.agents/skills | 578 | 68 |  |
 | 65 | setup-pre-commit | ~/.agents/skills | 564 | 64 |  |
 | 66 | claude-handoff | ~/.agents/skills | 356 | 28 |  |
 | 67 | docs | ~/.claude/skills | 312 | 254 |  |
@@ -83,7 +83,7 @@ Scanned: `~/.config/opencode/skills`, `~/.claude/skills`, `~/.agents/skills`.
 | 72 | grill-with-docs | ~/.agents/skills | 61 | 31 |  |
 | 73 | grill-me | ~/.agents/skills | 39 | 15 |  |
 
-**Skills:** 73 · **Total load:** 143,174 tok · **Catalogue (always on):** 6,145 tok
+**Skills:** 73 · **Total load:** 143,707 tok · **Catalogue (always on):** 6,147 tok
 
 ## Trigger collisions
 
