@@ -14,7 +14,7 @@ Run this skill once from the project root.
 
 Read the project root and find these facts:
 
-- Which of `CLAUDE.md` and `AGENTS.md` exists, and whether either file holds a `## Project memory` section.
+- Which of `CLAUDE.md` and `AGENTS.md` exists, and whether either file holds a project-memory section at any heading depth.
 - Whether the project keeps a `.scratch/` tracker, a `docs/agents/` setup, or a `STATUS.md`.
 
 Done when you know which file to edit and whether the rule is present.
@@ -23,7 +23,7 @@ Done when you know which file to edit and whether the rule is present.
 
 Show the user the file you will edit and the block you will write. Let the user edit the block before you write.
 
-When a `## Project memory` section exists, propose to replace that section. Do not append a second section.
+When a project-memory section exists at any heading depth, propose to replace that section. Match the heading case-insensitively, so `## Project memory` and `### project memory` both count. Do not append a second section.
 
 Done when the user accepts the block and the target file.
 
@@ -39,7 +39,7 @@ Never create `AGENTS.md` when `CLAUDE.md` exists. Never create `CLAUDE.md` when 
 
 Append [project-memory.md](./project-memory.md) to the end of the file. Put one blank line before the block. Write the file verbatim. The file starts at `##`, so the block becomes a section under the project's title.
 
-To replace an existing section, delete it from its `## Project memory` heading to the next `##` heading. If no later `##` heading exists, delete to the end of the file. Then write the new block there.
+To replace an existing section, delete it from its heading to the next heading at the same or a shallower depth. If none exists, delete to the end of the file. Then write the new block there.
 
 Done when the chosen file ends with the rule block, and the block appears once.
 
