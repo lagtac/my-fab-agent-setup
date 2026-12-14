@@ -8,14 +8,14 @@
       "target": "CLAUDE.md",
       "kind": "file"
     },
-    {"source": "global/rules", "target": "rules", "kind": "dir"},
-    {"source": "global/commands", "target": "commands", "kind": "dir"},
+    {"source": "global/global1/rules", "target": "rules", "kind": "dir"},
+    {"source": "global/global1/commands", "target": "commands", "kind": "dir"},
     {
-      "source": "global/skills",
+      "source": "global/global1/skills",
       "target": "skills",
       "kind": "children",
       "exclude": ["bin"]
     },
-    {"source": "global/agents", "target": "agents", "kind": "children"}
+    {"source": "global/global1/agents", "target": "agents", "kind": "children"}
   ]
 }

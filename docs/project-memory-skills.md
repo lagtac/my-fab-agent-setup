@@ -6,7 +6,7 @@ A fifth skill, `my-name-pane`, labels the tmux pane after the work the session t
 
 The terms _initiative_, _horizon_, and _release_ are defined in [GLOSSARY.md](../GLOSSARY.md).
 
-The routing rule lives in [`global/skills/my-project-memory-setup/project-memory.md`](../global/skills/my-project-memory-setup/project-memory.md). The `my-project-memory-setup` skill appends it to a project's `AGENTS.md` or `CLAUDE.md`. This page explains the loop to a person; the rule says what to do and when.
+The routing rule lives in [`global/global1/skills/my-project-memory-setup/project-memory.md`](../global/global1/skills/my-project-memory-setup/project-memory.md). The `my-project-memory-setup` skill appends it to a project's `AGENTS.md` or `CLAUDE.md`. This page explains the loop to a person; the rule says what to do and when.
 
 | You ask                                       | Skill                     | File it owns                         |
 | --------------------------------------------- | ------------------------- | ------------------------------------ |

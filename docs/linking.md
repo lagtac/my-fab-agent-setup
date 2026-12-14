@@ -31,7 +31,7 @@ Each harness declares its links in `harnesses/<name>/links.json`. Add a harness 
 
 The children of `~/.claude/skills` and `~/.claude/agents` are linked one by one, because those directories also hold skills installed by `npx skills` and agents that this repo does not manage. A directory symlink would hide them.
 
-`global/skills/bin` is excluded from the skills children. It holds helper scripts, not skills.
+`global/global1/skills/bin` is excluded from the skills children. It holds helper scripts, not skills.
 
 ## Manifest fields
 
@@ -41,7 +41,7 @@ The children of `~/.claude/skills` and `~/.claude/agents` are linked one by one,
   "binary": "opencode",
   "root": ["$OPENCODE_CONFIG_DIR", "~/.config/opencode"],
   "links": [
-    {"source": "global/rules", "target": "rules", "kind": "dir"}
+    {"source": "global/global1/rules", "target": "rules", "kind": "dir"}
   ]
 }
 ```
