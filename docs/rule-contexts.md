@@ -1,15 +1,15 @@
 # Rule contexts
 
-Context rules apply to one kind of project. They live in `global/global1/rules/contexts/` and do not load automatically. A project opts in with one reference, using the mechanism for its harness.
+Context rules apply to one kind of project. They live as rule modules under `src/rules/contexts/`, and each context profile under `src/profiles/contexts/` selects its module. They do not load automatically. The build renders each context profile to `build/contexts/<name>.md`, and a project opts in by referencing that built file with the mechanism for its harness.
 
-Pick the file that matches the project. `global/global1/_AGENTS.md` describes what each one covers.
+Pick the file that matches the project. Each module starts with the heading that describes what it covers.
 
-- `global/global1/rules/contexts/coding.md`
-- `global/global1/rules/contexts/coding-light.md`
-- `global/global1/rules/contexts/research.md`
-- `global/global1/rules/contexts/writing.md`
+- `build/contexts/coding.md`
+- `build/contexts/coding-light.md`
+- `build/contexts/research.md`
+- `build/contexts/writing.md`
 
-Use `coding.md` for applications and services, `coding-light.md` for small scripts and repo tooling.
+Use `coding.md` for applications and services, `coding-light.md` for small scripts and repo tooling. After editing a context rule module or its profile, run `python3 scripts/build_config.py` to regenerate `build/contexts/`.
 
 ## OpenCode
 
@@ -18,7 +18,7 @@ Add the context file to the project's `instructions` array in `opencode.json` or
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "instructions": ["~/projects/my-agent-skills/global/global1/rules/contexts/coding.md"]
+  "instructions": ["~/projects/my-agent-skills/build/contexts/coding.md"]
 }
 ```
 
@@ -29,7 +29,7 @@ Add the context file to the project's `instructions` array in `opencode.json` or
 Add an `@` import to the project's `CLAUDE.md` or `.claude/CLAUDE.md`:
 
 ```md
-@~/projects/my-agent-skills/global/global1/rules/contexts/coding.md
+@~/projects/my-agent-skills/build/contexts/coding.md
 ```
 
 The import expands at launch. An absolute `~` path keeps the reference stable across worktrees.
@@ -40,7 +40,7 @@ A project that spans two kinds, such as a coding project with a docs site, can l
 
 ```jsonc
 "instructions": [
-  "~/projects/my-agent-skills/global/global1/rules/contexts/coding.md",
-  "~/projects/my-agent-skills/global/global1/rules/contexts/writing.md"
+  "~/projects/my-agent-skills/build/contexts/coding.md",
+  "~/projects/my-agent-skills/build/contexts/writing.md"
 ]
 ```

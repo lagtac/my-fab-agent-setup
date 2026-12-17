@@ -1,71 +1,46 @@
-# Linking this repo into the harnesses
+# Linking generated configuration into the harnesses
 
-`scripts/link_harnesses.py` checks each harness config directory against this repo. It reports the links that are missing and prints the `ln` command for each one.
+The source tree under `src/` is composed into generated files under `build/`:
+
+- `build/AGENTS.md` and `build/CLAUDE.md` hold the same composed default global profile, one for each harness.
+- `build/contexts/<name>.md` holds each composed context profile.
+
+Generated outputs are committed to git so project references resolve from a checkout. Do not edit them by hand. Regenerate them from the repository root with:
 
 ```sh
-python3 scripts/link_harnesses.py            # report, print commands, change nothing
-python3 scripts/link_harnesses.py --check    # exit 1 on any problem, for scripts
-python3 scripts/link_harnesses.py --apply    # create missing links, repair dangling ones
+python3 scripts/build_config.py
 ```
 
-Exit codes are `0` for a clean run, `1` for drift, and `2` for a manifest that cannot be read or validated.
+Build in check mode compares fresh renders with the files on disk, writes nothing, and exits `1` on drift with the drifted paths on stderr. Exit `2` means a usage or input error.
 
-## Why there is one link set per harness
+```sh
+python3 scripts/build_config.py --check
+```
 
-`~/.agents` is not a universal config root. It is the Agent Skills directory, and each tool reads only part of it:
+## Linking the instruction files
 
-- OpenCode reads `~/.agents/skills` for skills, but reads `AGENTS.md`, `agents/`, `commands/`, and `instructions` only from `~/.config/opencode`.
-- Claude Code reads only `~/.claude`. It does not read `~/.agents/skills`.
-- Neither tool has an `~/.agents/rules` slot. Rules load through `instructions` in OpenCode and through `@` imports in `CLAUDE.md`.
+`scripts/link_config.py` symlinks the built instruction files into the harness roots named on the command line:
 
-So skills can be shared, but rules, the instruction file, commands, and agents need one link per harness. That is what the map below does.
+```sh
+python3 scripts/link_config.py opencode claude
+```
 
-## The map
+Name only the harnesses in use. The mapping is fixed:
 
-Each harness declares its links in `harnesses/<name>/links.json`. Add a harness by adding a manifest; the script has no per-harness code.
-
-| Harness | Root | Links |
+| Harness | Source | Target |
 |---|---|---|
-| `claude` | `~/.claude` | `CLAUDE.md`, `rules/`, `commands/`, and the children of `skills/` and `agents/` |
-| `opencode` | `$OPENCODE_CONFIG_DIR`, then `$XDG_CONFIG_HOME/opencode`, then `~/.config/opencode` | `AGENTS.md`, `rules/`, `skills/`, `agents/`, `commands/`, `opencode.json`, `cli.json` |
+| `opencode` | `build/AGENTS.md` | `~/.config/opencode/AGENTS.md` |
+| `claude` | `build/CLAUDE.md` | `~/.claude/CLAUDE.md` |
 
-The children of `~/.claude/skills` and `~/.claude/agents` are linked one by one, because those directories also hold skills installed by `npx skills` and agents that this repo does not manage. A directory symlink would hide them.
+The script creates missing parent directories, replaces an existing symlink (including a dangling one), and is a no-op when a target already points at the built file. It refuses to overwrite a real file or directory: a blocked target exits `1` without changing any target. Unknown or missing harness names and missing build files exit `2` with a message and usage. Use `--build-dir` to point at a build tree other than `build/`.
 
-`global/global1/skills/bin` is excluded from the skills children. It holds helper scripts, not skills.
-
-## Manifest fields
-
-```json
-{
-  "harness": "opencode",
-  "binary": "opencode",
-  "root": ["$OPENCODE_CONFIG_DIR", "~/.config/opencode"],
-  "links": [
-    {"source": "global/global1/rules", "target": "rules", "kind": "dir"}
-  ]
-}
-```
-
-- `harness` must match the folder name under `harnesses/`.
-- `binary` is the command to look for on `PATH`. The harness counts as installed when the binary or the root exists.
-- `root` is tried in order. The first path that exists wins, then the first path the environment names, then the last entry.
-- `links[].source` is a path relative to the repo root. The script fails with exit 2 when it does not exist.
-- `links[].target` is a path relative to the harness root.
-- `links[].kind` is `file`, `dir`, or `children`. `children` links one entry of the source directory per name; `exclude` skips names.
-
-## What `--apply` will and will not do
-
-It creates a missing link, and it replaces a dangling one. It leaves a real file or directory alone, and it leaves a link that points somewhere else alone. Those are reported as `blocked` and `wrong-target`, and the run exits 1 so the person decides.
-
-## Retired roots
-
-`RETIRED_ROOTS` in the script lists roots this repo no longer links into: `~/.agents`. A symlink there that resolves into this repo, or points nowhere, is reported as `stale` with the `rm` command. The script never deletes it.
+The link script does not read the manifests in `src/_harnesses/*/links.json`, manage skills, commands, agents, or harness config files, detect installed harnesses, or clean up stale links. Those stay outside this workflow.
 
 ## Fresh machine
 
-1. Clone this repo under `~/projects/my-agent-skills`, the path the adapters use.
-2. Run `python3 scripts/link_harnesses.py` to see what each harness is missing.
-3. Run it again with `--apply`.
-4. Run `python3 scripts/link_harnesses.py --check` and expect exit 0.
+1. Clone this repo under `~/projects/my-agent-skills`, the path the generated files and documentation reference.
+2. From the repository root, run `python3 scripts/build_config.py`.
+3. Run `python3 scripts/link_config.py opencode claude`, naming only the harnesses you use.
+4. Verify the generated files with `python3 scripts/build_config.py --check` and run `nix flake check` when Nix is available.
 
-A harness whose binary and config directory are both absent is reported as `not installed`. Its commands are still printed, so a dry run on a new machine shows the full set.
+A later edit to a rule module needs only `python3 scripts/build_config.py`; the existing links follow the rebuilt files in place.

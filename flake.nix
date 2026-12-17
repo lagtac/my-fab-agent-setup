@@ -3,22 +3,38 @@
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-  outputs = { self, nixpkgs }:
+  outputs =
+    { self, nixpkgs }:
     let
-      systems = [ "x86_64-linux" "aarch64-linux" ];
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
     in
     {
-      devShells = forAllSystems (system:
-        let pkgs = nixpkgs.legacyPackages.${system}; in
+      devShells = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
         {
           default = pkgs.mkShell {
-            packages = with pkgs; [ python3 git gawk ripgrep ];
+            packages = with pkgs; [
+              python3
+              git
+              gawk
+              ripgrep
+            ];
           };
-        });
+        }
+      );
 
-      packages = forAllSystems (system:
-        let pkgs = nixpkgs.legacyPackages.${system}; in
+      packages = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
         {
           skills-audit = pkgs.writeShellApplication {
             name = "skills-audit";
@@ -28,7 +44,8 @@
             '';
           };
           default = self.packages.${system}.skills-audit;
-        });
+        }
+      );
 
       apps = forAllSystems (system: {
         skills-audit = {
@@ -39,7 +56,8 @@
         default = self.apps.${system}.skills-audit;
       });
 
-      checks = forAllSystems (system:
+      checks = forAllSystems (
+        system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
         in
@@ -56,12 +74,20 @@
             cp -r ${pkgs.lib.cleanSource ./.} source
             chmod -R +w source
             cd source
-            python3 scripts/skills_audit.py --check --root global/global1/skills
+            python3 scripts/skills_audit.py --check --root src/skills
             touch $out
           '';
-        });
 
-      formatter = forAllSystems (system:
-        nixpkgs.legacyPackages.${system}.nixfmt);
+          config-drift = pkgs.runCommand "config-drift" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+            cp -r ${pkgs.lib.cleanSource ./.} source
+            chmod -R +w source
+            cd source
+            python3 scripts/build_config.py --check
+            touch $out
+          '';
+        }
+      );
+
+      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt);
     };
 }
