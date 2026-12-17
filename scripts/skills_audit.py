@@ -362,13 +362,13 @@ def render(skills: list[Skill], roots: list[Path], threshold: float) -> str:
     total_catalogue = sum(skill.catalogue for skill in skills)
     lines += [
         "",
-        f"**Skills:** {len(skills)} · "
-        f"**Total load:** {total_load:,} tok · "
+        f"**Skills:** {len(skills)} · ",
+        f"**Total load:** {total_load:,} tok · ",
         f"**Catalogue (always on):** {total_catalogue:,} tok",
         "",
         "## Trigger collisions",
         "",
-        f"Threshold {threshold:.2f}. Jaccard overlap of description tokens, "
+        f"Threshold {threshold:.2f}. Jaccard overlap of description tokens, ",
         "case-insensitive, stopwords dropped.",
         "",
     ]
