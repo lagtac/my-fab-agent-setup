@@ -1,0 +1,21 @@
+{
+  "harness": "claude",
+  "binary": "claude",
+  "root": ["~/.claude"],
+  "links": [
+    {
+      "source": "src/_harnesses/claude/CLAUDE.md",
+      "target": "CLAUDE.md",
+      "kind": "file"
+    },
+    {"source": "src/rules", "target": "rules", "kind": "dir"},
+    {"source": "src/commands", "target": "commands", "kind": "dir"},
+    {
+      "source": "src/skills",
+      "target": "skills",
+      "kind": "children",
+      "exclude": ["bin"]
+    },
+    {"source": "src/agents", "target": "agents", "kind": "children"}
+  ]
+}

@@ -115,7 +115,7 @@ Link the spec. Done when the subsection reads as a summary and carries that link
 - The entry sits under the heading its reader scans. Deploy changes go under `### Deployment Contract`, never `### Added`.
 - The change has landed on the main branch. When you are unsure, ask before you commit.
 - Internal work still has no entry, by rule 1.
-- Run `~/.config/opencode/skills/bin/link-check.py CHANGELOG.md`. Fix every `new` problem by rule 7. List every `old` problem to the user, one line each, and leave it. If the script is missing or exits `2`, check the new links by hand.
+- Run `scripts/link-check.py CHANGELOG.md`. Fix every `new` problem by rule 7. List every `old` problem to the user, one line each, and leave it. If the script is missing or exits `2`, check the new links by hand.
 - A broad audit of old entries runs only when the user asks for one.
 
 Done when no `new` problem remains unresolved.

@@ -185,7 +185,7 @@ Use Conventional Commits. There is no paired changelog commit; strategy and rele
 Edit-scoped only:
 
 - The horizon is one of the defined names.
-- The spec link resolves. Before the commit, run `~/.config/opencode/skills/bin/link-check.py ROADMAP.md`. Fix every `new` problem by rule 5. List every `old` problem to the user, one line each, and leave it. If the script is missing or exits `2`, check the new links by hand.
+- The spec link resolves. Before the commit, run `script/link-check.py ROADMAP.md`. Fix every `new` problem by rule 5. List every `old` problem to the user, one line each, and leave it. If the script is missing or exits `2`, check the new links by hand.
 - The row is outcome plus link, at index level. It names no ticket.
 - No ✅ row or done-list has crept back in.
 - The markdown table or list is still well-formed.

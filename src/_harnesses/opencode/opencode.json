@@ -37,7 +37,6 @@
   "skills": [],
   "references": {},
   "instructions": [
-    "~/.config/opencode/rules/*.md",
     "~/.config/opencode/code-mode.md"
   ],
   "compaction": {
@@ -304,7 +303,6 @@
       ]
     }
   },
-  "formatter": true,
   "media": {
     "image": {
       "auto_resize": true,

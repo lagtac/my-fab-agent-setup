@@ -37,7 +37,7 @@ name in the status bar. Cut the title, never the row number.
 Run the script. Put the label in single quotes, and drop any `'` from it:
 
 ```bash
-/home/dchris/.config/opencode/skills/bin/tmux-name-pane.py '<label>'
+python3 ./scripts/tmux-name-pane.py '<label>'
 ```
 
 It sets the label on the pane this session runs in (`$TMUX_PANE`), never on

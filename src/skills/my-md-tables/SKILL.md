@@ -42,7 +42,7 @@ put subheadings inside one.
 1. List the tables. The command changes nothing:
 
    ```bash
-   md-expand-table.py --list doc.md
+   python3 ./scripts/md-expand-table.py --list doc.md
    ```
 
    Each line shows the table number, its line, the heading above it, its size
@@ -56,7 +56,7 @@ put subheadings inside one.
 3. Expand into a new file, then move it into place:
 
    ```bash
-   md-expand-table.py --table 3,4,5 --body-col Hypothesis doc.md > doc.new \
+   python3 ./scripts/md-expand-table.py --table 3,4,5 --body-col Hypothesis doc.md > doc.new \
      && mv doc.new doc.md
    ```
 
