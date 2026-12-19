@@ -1,0 +1,27 @@
+# copy this file into a project as fab.toml
+# and run `fab -h opencode link|copy`
+
+[config]
+# overide global config
+modules_prefix = "~/workspace/projects/my-fab-agent-setup/src/modules/"
+
+# table root is cosmetic (i think)
+[profile.context.coding]
+# paths relative to `modules_prefix`
+rules = ["rules/contexts/coding.md"]
+# absolute path is absolute
+agents = ["agents/reviewer.md", "~/tmp/angry.chat"]
+skills = [
+  "skills/my-project-memory-setup/",
+  "skills/my-roadmap-management/",
+  "skills/my-changelog-management/",
+]
+
+# alternatively, instead of copying the profile profile
+# it may be referenced from its original location
+# table name is cosmetic
+[profile.context.coding2]
+# multiple referenced profiles are merged
+profiles = ["~/workspace/projects/my-fab-agent-setup/profiles/context/coding.md"]
+# additional rules can included
+rules = ["rules/languages/ts.md"]

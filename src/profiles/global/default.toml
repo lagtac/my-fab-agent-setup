@@ -1,0 +1,10 @@
+# Default global profile
+
+[profile.global.default]
+rules = [
+  "rules/critical-thinking.md",
+  "rules/communication.md",
+  "rules/skills.md",
+  "rules/plan.md",
+  "rules/git.md",
+]

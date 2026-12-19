@@ -1,0 +1,10 @@
+# Engineering global profile
+
+[profile.global.engineering]
+rules = [
+  "rules/critical-thinking.md",
+  "rules/communication.md",
+  "rules/skills.md",
+  "rules/plan.md",
+  "rules/git.md",
+]

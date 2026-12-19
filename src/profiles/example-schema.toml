@@ -1,0 +1,57 @@
+[config]
+prefix = '~/workspace/projects/my-fab-agent-setup'
+
+[profile.global.default]
+rules = ["rules/contexts/coding.md"]
+agents = ["agents/reviewer.md"]
+skills = [
+  "skills/my-project-memory-setup/",
+  "skills/my-roadmap-management/",
+  "skills/my-changelog-management/",
+]
+
+[profile.global.simple]
+rules = ["rules/contexts/coding.md"]
+agents = ["agents/reviewer.md"]
+skills = [
+  "skills/my-project-memory-setup/",
+  "skills/my-roadmap-management/",
+  "skills/my-changelog-management/",
+]
+
+[profile.global.engineering]
+rules = ["rules/contexts/coding.md"]
+agents = ["agents/reviewer.md"]
+skills = [
+  "skills/my-project-memory-setup/",
+  "skills/my-roadmap-management/",
+  "skills/my-changelog-management/",
+]
+
+### profiles
+
+[profile.default]
+rules = ["core/identity.md"]
+
+[profile.minimal]
+rules = []
+
+[profile.coding]
+rules = ["rules/contexts/coding.md"]
+agents = ["agents/reviewer.md"]
+skills = [
+  "skills/my-project-memory-setup/",
+  "skills/my-roadmap-management/",
+  "skills/my-changelog-management/",
+]
+
+### projects
+#
+# projectX/
+# 	fab.json
+#
+# ```fab.json
+# profile.coding
+# rules = []
+# skills = []
+# agents = []
