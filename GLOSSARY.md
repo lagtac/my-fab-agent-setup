@@ -35,3 +35,37 @@ _Avoid_: history, commit log
 **Release**:
 A date-named, human-cut window in the changelog. It is not a git tag.
 _Avoid_: version, tag, deploy
+
+## fab configuration
+
+**Fab file**:
+A TOML or JSON document written in the fab schema.
+_Avoid_: profile file, config file (when referring to either role)
+
+**Profile**:
+A **fab file** selected as a composable unit, either directly or through a `profiles` reference.
+_Avoid_: preset, template, config
+
+**Config**:
+A **fab file** loaded as a configuration layer through discovery or `--config`.
+_Avoid_: profile (unless the same file serves both roles)
+
+**Composition**:
+The layered and reference-resolved **artifacts** produced from **fab files** for one fab run.
+_Avoid_: build, output
+
+**Module**:
+A source file or directory under the configured modules prefix.
+_Avoid_: artifact, resource
+
+**Artifact**:
+A **module** selected by a **composition** for installation into a **harness** layout.
+_Avoid_: module, asset (for unselected sources)
+
+**Harness**:
+An agent runtime or application whose configuration layout fab targets, such as OpenCode or Claude Code.
+_Avoid_: client, platform
+
+**Harness adapter**:
+The manifest and layout that map **artifacts** onto one **harness**.
+_Avoid_: driver, plugin
