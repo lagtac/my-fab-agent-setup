@@ -19,7 +19,7 @@ a skill's defaults.
 - **R6 Re-anchor.** After a compaction or a long run, restate the request and
   its done-check in one line before continuing.
 - **R7 Capture at the event.** A correction, or a moment you catch yourself, is
-  one line in `~/.config/opencode/rules-journal.md`. Read-only agents put that
+  one line in `~/.config/opencode/engineering-rules-journal.md`. Read-only agents put that
   line in the reply, prefixed `journal:`.
 - **R8 Propose, never edit.** Rule changes arrive as at most three lines, each
   naming the failure it prevents, during a review or when asked — never
