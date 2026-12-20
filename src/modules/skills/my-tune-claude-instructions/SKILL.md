@@ -43,34 +43,27 @@ Complementary skill: `claude-md-management:claude-md-improver` audits content **
 
 ### 1. Discover instruction files
 
-Search the project for instruction files. With a path, put its absolute path in place of `$(pwd -P)`: the skip filters below match only full paths. Skip vendored and build directories, and `.claude/worktrees/`, which holds copies of the same files. If the path you audit is itself inside a worktree, drop that one filter. Also skip `.claude/plugins/` (plugins installed from elsewhere) and `.claude/projects/` (session and memory state), which a search of a `.claude` folder would reach.
+Run the discovery script, which lists the project's instruction files and
+skips vendored, build, and state directories (`node_modules`, `vendor`,
+`.git`, `.claude/plugins`, `.claude/projects`, and `.claude/worktrees` — the
+last holds copies of the same files). When the path you audit is itself inside
+a worktree, pass `--keep-worktrees`.
 
 ```bash
-# Project context
-find "$(pwd -P)" -maxdepth 3 -type f \( -name "CLAUDE.md" -o -name "AGENTS.md" \) \
-  -not -path "*/node_modules/*" -not -path "*/vendor/*" -not -path "*/.git/*" \
-  -not -path "*/.claude/worktrees/*" \
-  -not -path "*/.claude/plugins/*" -not -path "*/.claude/projects/*"
-
-# Agent definitions, command templates, skills and their supporting files,
-# and rules folders (any depth, any plugin layout)
-find "$(pwd -P)" -type f \( \
-    -path "*/agents/*.md" \
-    -o -path "*/commands/*.md" \
-    -o -path "*/skills/*/*.md" \
-    -o -path "*/skills/*/references/*.md" \
-    -o -path "*/rules/*.md" \
-  \) \
-  -not -path "*/node_modules/*" -not -path "*/vendor/*" -not -path "*/.git/*" \
-  -not -path "*/.claude/worktrees/*" \
-  -not -path "*/.claude/plugins/*" -not -path "*/.claude/projects/*"
+python3 "<path to this skill>/scripts/discover-instruction-files.py" <path>
 ```
 
-The skill's supporting files matter most. A dispatch prompt such as `code-reviewer-prompt.md` reaches its subagent whatever the agent file says (Pattern G), so grade it like an agent file.
+With no `<path>`, the current directory is searched. The skill's supporting
+files matter most. A dispatch prompt such as `code-reviewer-prompt.md` reaches
+its subagent whatever the agent file says (Pattern G), so grade it like an
+agent file.
 
-When the path is a single file, grade that file. When it is a folder where no file matches the search, such as a folder of output styles, grade each `.md` file directly in it. Grade a file that both searches find once.
+When the path is a single file, grade that file. When it is a folder where the
+script lists nothing, such as a folder of output styles, grade each `.md` file
+directly in it.
 
-Audit only files the user wrote. Drop copies, caches, and files synced or installed from elsewhere, and name the folders you dropped in one line.
+Audit only files the user wrote. Drop copies, caches, and files synced or
+installed from elsewhere, and name the folders you dropped in one line.
 
 ### 2. Read and grade each file
 

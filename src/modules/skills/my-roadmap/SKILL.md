@@ -22,13 +22,7 @@ A roadmap row links one spec. It does not copy ticket state, and it never become
 
 ## Adapting to the project
 
-The paths and horizon names below are defaults. Resolve a project's real setup in this order:
-
-1. **Read `AGENTS.md` or `CLAUDE.md`.** It may declare the roadmap path, the tracker kind, and the git workflow. Its word wins over every default here, including the commit rules.
-2. **Reuse a roadmap the project already keeps under another name.** A file that already holds the project's forward index is the roadmap. Never create a second one.
-3. **Fall back to `ROADMAP.md`** at the project root, with the horizons below.
-
-Ask when a file might be the roadmap and nothing confirms it.
+The paths and horizon names below are defaults. Read `../my-project-memory/lifecycle.md` for the shared rules: file path, tracker kind, link discipline, and file conventions. The roadmap is the file that already holds the project's forward index.
 
 An existing roadmap may use a different shape: a feature-status machine (💭 📋 🚧 ✅), a done-log, or a flat checklist. In a project you do not control, follow it as-is. In your own projects, stop and report the mismatch. The user decides whether to keep it or migrate it.
 
@@ -52,12 +46,11 @@ What we are investing in over the next while.
 ## Later
 ```
 
-The front-matter names the skill that owns the file. Write it on create and keep it on every edit. Every lifecycle file carries the same block: `ROADMAP.md`, `STATUS.md`, `WORKLOG.md`, and `CHANGELOG.md`. When you create `ROADMAP.md`, also list it under the `project lifecycle` heading in `AGENTS.md`.
+The front-matter names the skill that owns the file, and every lifecycle file carries the same block. The rest of the file conventions (the `project lifecycle` listing in `AGENTS.md`, "no project here") are in `../my-project-memory/lifecycle.md`.
 
 ## Files
 
-- `ROADMAP.md` — project root by default, or the path `AGENTS.md` or `CLAUDE.md` names. Everywhere below, `ROADMAP.md` means that file.
-- The row's spec — held by the project's tracker. A local-markdown tracker keeps it at `.scratch/<slug>/spec.md`. A GitHub-issue tracker keeps it in an issue. Use the link a row already carries, and ask when neither the row nor the tracker names one.
+- The row's spec is held by the project's tracker. Use the link a row already carries, and ask when neither the row nor the tracker names one.
 - `CHANGELOG.md` — owned by `my-changelog-management`. This skill only suggests a release cut; it never edits that file.
 
 ## Horizons
@@ -130,11 +123,7 @@ Edit the horizon and nothing else. A row moving to `Now` without a spec is allow
 
 ### 5. Add a spec link
 
-When a spec exists, add the link. Link discipline:
-
-- **Same-repo targets use a relative `.md` path.** The Git host renders Markdown, so an `.html` path breaks the hosted view.
-- **Cross-repo targets use an absolute web URL.** A relative path that climbs out of the repo dies outside a local checkout.
-- **A moved or renamed spec gets its links repointed.** Run `git grep` on the old path across `ROADMAP.md` and `docs/`.
+When a spec exists, add the link, following the link discipline in `../my-project-memory/lifecycle.md`.
 
 ### 6. Ship and roll off
 
@@ -178,14 +167,14 @@ When the session asked for commits, a roadmap-only edit gets one commit:
 - `docs(roadmap): move <initiative> to <horizon>`
 - `docs(roadmap): drop <initiative>`
 
-Use Conventional Commits. There is no paired changelog commit; strategy and releases are decoupled. When the session did not ask for commits, leave the edit in the working tree for the user's `/commit`.
+There is no paired changelog commit; strategy and releases are decoupled. The rest of the commit rule is in `../my-project-memory/lifecycle.md`.
 
 ### 11. Cross-check the row you touched
 
 Edit-scoped only:
 
 - The horizon is one of the defined names.
-- The spec link resolves. Before the commit, run `script/link-check.py ROADMAP.md`. Fix every `new` problem by rule 5. List every `old` problem to the user, one line each, and leave it. If the script is missing or exits `2`, check the new links by hand.
+- The spec link resolves. Run the link check from `../my-project-memory/lifecycle.md`.
 - The row is outcome plus link, at index level. It names no ticket.
 - No ✅ row or done-list has crept back in.
 - The markdown table or list is still well-formed.

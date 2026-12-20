@@ -20,20 +20,11 @@ Why: a hand-edited line is a second copy of tracker state, and it goes stale in 
 
 ## The file
 
-Resolve the path in this order:
-
-1. **Read `AGENTS.md`, then `CLAUDE.md`.** A declared status path wins over every default here, including the section names below.
-2. **Reuse a status file the project already keeps under another name.** A file that already holds present state, active work, and blockers is the status file. Keep its shape, and keep one such file.
-3. **Fall back to `STATUS.md`** at the repo root.
+Read `../my-project-memory/lifecycle.md` for the shared rules: file path and file conventions. The status file is the one that holds present state, active work, and blockers.
 
 ## The tracker
 
-Resolve the kind from `AGENTS.md` or `CLAUDE.md`. When it declares none, pick the kind the repo shows. Ask when neither is clear, because the two need different commands.
-
-- **Local markdown.** Specs at `.scratch/<slug>/spec.md`, tickets at `.scratch/<slug>/issues/NN-<slug>.md`. A ticket's `Status:` line and `Blocked by:` line drive `Active`, `Blocked`, and `Next`.
-- **GitHub issues.** `gh issue list --state open`, and `gh issue view <number>`. A blocking edge is a `Blocked by: #NN` line in the issue body, the same line a local ticket carries. When a blocker exists only as prose, add the `Blocked by:` line before you render.
-
-When the tracker cannot answer a section, say so in one line. Do not invent state to fill it.
+Resolve the tracker kind as `../my-project-memory/lifecycle.md` says. When the tracker cannot answer a section, say so in one line. Do not invent state to fill it.
 
 ## 1. Where are we
 
@@ -89,9 +80,7 @@ Done when all three checks pass, or every mismatch is reported.
 
 ## 5. Create the file
 
-When the project has none, create it on the first **edit** request. Use the shape below, and render it from the tracker. The front-matter names the skill that owns the file, so write it on create and keep it on every edit. When you create `STATUS.md`, also list it under the `project lifecycle` heading in `AGENTS.md`.
-
-A question gets an answer from the tracker plus an offer to create the file. Outside a repo, say "no project here" and stop.
+Create on the first edit request, using the shape below, rendered from the tracker. A question gets an answer from the tracker plus an offer to create the file. File conventions (front-matter, the `project lifecycle` listing in `AGENTS.md`, "no project here") are in `../my-project-memory/lifecycle.md`.
 
 Done when the file exists at the resolved path with all four sections rendered from the tracker.
 

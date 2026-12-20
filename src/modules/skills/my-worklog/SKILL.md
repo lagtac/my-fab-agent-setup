@@ -12,11 +12,7 @@ description: >
 
 ## The file
 
-Resolve the path in this order:
-
-1. **Read `AGENTS.md`, then `CLAUDE.md`.** A declared worklog path wins over every default below.
-2. **Reuse a worklog the project already keeps under another name**, such as `docs/journal.md` or `NOTES.md`. A file with dated day headings is the worklog. Keep one such file.
-3. **Fall back to `WORKLOG.md`** at the repo root.
+Read `../my-project-memory/lifecycle.md` for the shared rules: file path and file conventions. The worklog is the file with dated day headings.
 
 Shape:
 
@@ -61,6 +57,6 @@ Done when every match is listed with the day it belongs to.
 
 ## 4. Create the file
 
-When the project has none, create it on the first **edit** request, using the shape above. The front-matter names the skill that owns the file, so write it on create and keep it on every edit. When you create `WORKLOG.md`, also list it under the `project lifecycle` heading in `AGENTS.md`. A read request gets one line saying the project has no worklog yet, plus an offer to create the file. Outside a repo, say "no project here" and stop.
+Create on the first edit request, using the shape above. A read request gets one line saying the project has no worklog yet, plus an offer to create the file. File conventions (front-matter, the `project lifecycle` listing in `AGENTS.md`, "no project here") are in `../my-project-memory/lifecycle.md`.
 
 Done when the file exists at the resolved path under a `# Worklog` title, with today's heading and the session's bullets.

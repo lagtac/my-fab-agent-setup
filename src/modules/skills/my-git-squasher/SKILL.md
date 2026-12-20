@@ -91,25 +91,26 @@ git commit -m "<message>"
 
 This makes the current user the author. Use it only when the group's author is the user; the rebase below keeps the author of the group's first commit, which is why it is the safe default for history someone else wrote.
 
-**Otherwise**, do all groups in one rebase. Write a script that turns each group's later commits into `fixup` and amends the message after the last one:
+**Otherwise**, do all groups in one rebase with the todo-editor script. Write
+the plan to a JSON file: one entry per group, `fixups` the group's later
+commits oldest first, `message` the group's subject.
 
-```sh
-#!/bin/sh
-# ${1} is the rebase todo file. Repeat the pairs for each group.
-sed -i \
-  -e 's/^pick 431523a/fixup 431523a/' \
-  -e 's/^pick d37d678/fixup d37d678/' \
-  -e "/^fixup d37d678/a exec git commit --amend -m 'fix: improve YOLO export queries and mysql.sh diagnostics'" \
-  "${1}"
+```json
+[
+  {"fixups": ["9ade9d4"], "message": "fix: improve tar archive paths and secrets path default"},
+  {"fixups": ["d37d678"], "message": "fix: improve YOLO export queries and mysql.sh diagnostics"}
+]
 ```
 
-Hashes come from step 2. The patterns match by prefix, so the todo and the log may abbreviate differently. Keep the braces in `${1}`: Claude Code substitutes `$1` with the skill argument.
+Hashes come from step 2. The script matches by prefix, so the todo and the log
+may abbreviate differently. A message must contain no double quote.
 
-Run it:
+Run it (`scripts/squash-todo.py` lives in this skill's directory — use its
+absolute path):
 
 ```bash
-chmod +x <scratchpad>/squash-todo.sh
-GIT_SEQUENCE_EDITOR=<scratchpad>/squash-todo.sh git rebase -i <base>
+SQUASH_PLAN=<scratchpad>/squash-plan.json \
+  GIT_SEQUENCE_EDITOR="<path to this skill>/scripts/squash-todo.py" git rebase -i <base>
 ```
 
 `<base>` is the parent of the oldest commit in the range.
