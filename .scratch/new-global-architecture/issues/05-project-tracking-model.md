@@ -1,7 +1,7 @@
 # Decide the project tracking model
 
 Type: grilling
-Status: open
+Status: resolved
 Blocked by: 03
 
 ## Question

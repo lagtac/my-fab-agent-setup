@@ -1,7 +1,7 @@
 # Decide the global ruleset for the new source configuration
 
 Type: grilling
-Status: open
+Status: resolved
 Blocked by: 01, 03
 
 ## Question

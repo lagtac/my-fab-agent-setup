@@ -1,7 +1,7 @@
 # Build the new source layout skeleton
 
 Type: task
-Status: open
+Status: resolved
 Blocked by: 04, 06, 07
 
 ## Question

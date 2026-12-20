@@ -1,7 +1,7 @@
 # Decide migration from the current source tree to the new configuration
 
 Type: grilling
-Status: open
+Status: resolved
 Blocked by: 01, 04, 05, 06, 07
 
 ## Question

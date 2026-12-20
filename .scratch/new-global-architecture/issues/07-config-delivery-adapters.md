@@ -1,7 +1,7 @@
 # Decide config delivery, adapters, and drift checks
 
 Type: grilling
-Status: open
+Status: resolved
 Blocked by: 01
 
 ## Question

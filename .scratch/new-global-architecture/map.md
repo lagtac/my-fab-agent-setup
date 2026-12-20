@@ -2,12 +2,12 @@
 
 ## Destination
 
-A new global configuration under `src/` plus project template, verification protocol, and project tracking — specified, decided, and built, validated on a second project. Parent spec: `docs/specs/new-global-architecture.md`.
+A new global configuration under `src/` plus project template, verification protocol, and project tracking — specified, decided, and built, validated on a second project. Parent spec: `docs/plans/new-global-architecture.md`.
 
 ## Notes
 
 - Local-markdown tracker: tickets are files in `./issues/NN-<slug>.md`, `Type:` is `research`/`prototype`/`grilling`/`task`, `Status:` is `open`/`claimed`/`resolved`, blocking is a `Blocked by: NN, NN` line.
-- Consult the parent spec at `docs/specs/new-global-architecture.md` for requirements, invariants, and the decision register.
+- Consult the parent spec at `docs/plans/new-global-architecture.md` for requirements, invariants, and the decision register.
 - Consult `docs/adr/0001`–`0009` and `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`.
 - One ticket per session; claim before work. Refer to tickets by title, never bare number.
 - Research tickets may run in parallel; each produces facts, not design.
