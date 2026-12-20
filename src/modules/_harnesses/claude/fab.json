@@ -1,0 +1,23 @@
+{
+  "harness": "claude",
+  "assets_root": "_harnesses/claude",
+  "global_roots": [
+    "~/.claude"
+  ],
+  "layouts": {
+    "project": {
+      "instructions": "CLAUDE.md",
+      "agents": ".claude/agents",
+      "commands": ".claude/commands",
+      "skills": ".claude/skills",
+      "assets": ".claude"
+    },
+    "global": {
+      "instructions": "CLAUDE.md",
+      "agents": "agents",
+      "commands": "commands",
+      "skills": "skills",
+      "assets": "."
+    }
+  }
+}

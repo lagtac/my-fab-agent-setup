@@ -1,5 +1,0 @@
-{
-	"modules_prefix": "~/workspace/projects/my-fab-agent-setup/src/modules",
-	"profiles": ["./coding.toml"],
-	"rules": []
-}

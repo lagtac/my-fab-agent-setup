@@ -1,10 +1,9 @@
-# Default global profile
-
-[profile.global.default]
+# Default global profile: universal rules, harness-neutral.
 rules = [
-  "rules/critical-thinking.md",
-  "rules/communication.md",
-  "rules/skills.md",
-  "rules/plan.md",
-  "rules/git.md",
+  "rules/core/identity.md",
+  "rules/core/critical-thinking.md",
+  "rules/core/communication.md",
+  "rules/core/skills.md",
+  "rules/core/plan.md",
+  "rules/core/git.md",
 ]

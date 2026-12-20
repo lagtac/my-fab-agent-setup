@@ -1,0 +1,25 @@
+{
+  "harness": "opencode",
+  "assets_root": "_harnesses/opencode",
+  "global_roots": [
+    "$OPENCODE_CONFIG_DIR",
+    "$XDG_CONFIG_HOME/opencode",
+    "~/.config/opencode"
+  ],
+  "layouts": {
+    "project": {
+      "instructions": "AGENTS.md",
+      "agents": ".opencode/agents",
+      "commands": ".opencode/commands",
+      "skills": ".opencode/skills",
+      "assets": ".opencode"
+    },
+    "global": {
+      "instructions": "AGENTS.md",
+      "agents": "agents",
+      "commands": "commands",
+      "skills": "skills",
+      "assets": "."
+    }
+  }
+}
