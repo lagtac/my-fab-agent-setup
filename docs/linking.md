@@ -1,46 +1,40 @@
-# Linking generated configuration into the harnesses
+# Installing configuration with fab
 
-The source tree under `src/` is composed into generated files under `build/`:
+`fab` composes selected agent artifacts (rules, agents, commands, skills,
+harness assets) from a profile into harness layouts, in one command. A fab file
+works as a config layer or a composable profile; a project either copies a
+profile as `fab.toml` or references profiles from a shared collection.
 
-- `build/AGENTS.md` and `build/CLAUDE.md` hold the same composed default global profile, one for each harness.
-- `build/contexts/<name>.md` holds each composed context profile.
+## Config and profiles
 
-Generated outputs are committed to git so project references resolve from a checkout. Do not edit them by hand. Regenerate them from the repository root with:
+- Global config: `~/.config/fab/fab.conf.toml` (or `fab.conf.json`).
+- Project config: `./fab.toml` in the project directory.
+- A positional `PROFILE` layers on top of the config.
 
-```sh
-python3 scripts/build_config.py
-```
+The canonical config lives at `src/config/fab.conf.toml`; it supplies
+`modules_prefix` and selects the default global profile. Symlink or copy it to
+`~/.config/fab/fab.conf.toml` on a fresh machine.
 
-Build in check mode compares fresh renders with the files on disk, writes nothing, and exits `1` on drift with the drifted paths on stderr. Exit `2` means a usage or input error.
+## Install modes
 
-```sh
-python3 scripts/build_config.py --check
-```
+- `fab --harness opencode copy` writes real files into the destination layout.
+- `fab --harness opencode link` symlinks non-rule artifacts to their module
+  sources and writes the composed instruction file as a regular file.
 
-## Linking the instruction files
+Scope is explicit: `--scope project` (default) installs into the project
+(`--output .`), `--scope global` installs into the harness global root and is
+limited to one harness per run. Project scope accepts multiple `--harness`.
 
-`scripts/link_config.py` symlinks the built instruction files into the harness roots named on the command line:
+## Reconciling
 
-```sh
-python3 scripts/link_config.py opencode claude
-```
-
-Name only the harnesses in use. The mapping is fixed:
-
-| Harness | Source | Target |
-|---|---|---|
-| `opencode` | `build/AGENTS.md` | `~/.config/opencode/AGENTS.md` |
-| `claude` | `build/CLAUDE.md` | `~/.claude/CLAUDE.md` |
-
-The script creates missing parent directories, replaces an existing symlink (including a dangling one), and is a no-op when a target already points at the built file. It refuses to overwrite a real file or directory: a blocked target exits `1` without changing any target. Unknown or missing harness names and missing build files exit `2` with a message and usage. Use `--build-dir` to point at a build tree other than `build/`.
-
-The link script does not read the manifests in `src/_harnesses/*/links.json`, manage skills, commands, agents, or harness config files, detect installed harnesses, or clean up stale links. Those stay outside this workflow.
+`fab` records what it installs under `~/.local/state/fab/`. Reruns update owned
+targets, remove stale ones, and refuse to overwrite files you modified unless
+`--force` is given. Exit codes: `0` success, `2` input or usage error, `1` write
+conflict.
 
 ## Fresh machine
 
-1. Clone this repo under `~/projects/my-agent-skills`, the path the generated files and documentation reference.
-2. From the repository root, run `python3 scripts/build_config.py`.
-3. Run `python3 scripts/link_config.py opencode claude`, naming only the harnesses you use.
-4. Verify the generated files with `python3 scripts/build_config.py --check` and run `nix flake check` when Nix is available.
-
-A later edit to a rule module needs only `python3 scripts/build_config.py`; the existing links follow the rebuilt files in place.
+1. Clone this repo under `~/workspace/projects/my-fab-agent-setup`.
+2. `ln -s ~/workspace/projects/my-fab-agent-setup/src/config/fab.conf.toml ~/.config/fab/fab.conf.toml`
+3. `fab --scope global --harness opencode copy` (or `nix run .#fab -- --scope global --harness opencode copy`).
+4. `nix flake check` to verify the unit tests and skills audit.

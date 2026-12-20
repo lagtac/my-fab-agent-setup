@@ -4,9 +4,9 @@ Four skills answer four questions about a project's files. You ask in plain word
 
 A fifth skill, `my-name-pane`, labels the tmux pane after the work the session took on: a roadmap row, a spec, or the session goal. It owns no file.
 
-The terms _initiative_, _horizon_, and _release_ are defined in [GLOSSARY.md](../GLOSSARY.md).
+The terms _initiative_, _horizon_, and _release_ are defined in [GLOSSARY.md](../../GLOSSARY.md).
 
-The routing rule lives in [`src/skills/my-project-memory-setup/project-memory.md`](../src/skills/my-project-memory-setup/project-memory.md). The `my-project-memory-setup` skill appends it to a project's `AGENTS.md` or `CLAUDE.md`. This page explains the loop to a person; the rule says what to do and when.
+The routing rule lives in [`src/modules/skills/my-project-memory/project-memory.md`](../../src/modules/skills/my-project-memory/project-memory.md). The `my-project-memory-setup` skill appends it to a project's `AGENTS.md` or `CLAUDE.md`. This page explains the loop to a person; the rule says what to do and when.
 
 | You ask                                       | Skill                     | File it owns                         |
 | --------------------------------------------- | ------------------------- | ------------------------------------ |

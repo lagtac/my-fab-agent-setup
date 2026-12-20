@@ -2,8 +2,9 @@
 
 This directory holds the source for the shared agent configuration:
 
-- `skills/`, `commands/`, `agents/`: canonical corpora shared across harnesses.
-- `rules/`: global rule modules, including context modules under `rules/contexts/`; the default profile selects them.
-- `profiles/`: ordered module lists for global profiles and context profiles. The build composes them into `build/`.
-- `_harnesses/<harness>/`: harness-specific config, manifests, and plugins.
-- `experiments/`: unloaded experiments preserved from earlier collections.
+- `fab/`: the composition/install CLI, runnable as `python3 -m fab`.
+- `modules/`: the canonical corpora — `rules/` (core, contexts, engineering,
+  languages), `agents/`, `commands/`, and `skills/`, plus `_harnesses/<harness>/`
+  for each harness's config, `fab.json` manifest, and plugins.
+- `../profiles/`: flat fab profiles (`global/`, `contexts/`) that select modules.
+- `../config/fab.conf.toml`: the canonical global config.

@@ -1,5 +1,20 @@
 # Editing the global rules
 
-Change universal rules in `src/rules/` and context rule modules in `src/rules/contexts/`. Profiles in `src/profiles/` are ordered lists of module paths relative to `src/`; edit the profile to add, remove, or reorder modules. The default global profile explicitly lists `instructions.md` and every universal rule module in order. A universal rule file loads in every project after the build is regenerated and the harness reloads. A context rule file loads only where a project opts in, per `docs/rule-contexts.md`.
+Change universal rules in `src/modules/rules/core/` and context rule modules in
+`src/modules/rules/contexts/`. Profiles in `src/profiles/` are flat lists of
+module paths relative to the modules prefix; edit a profile to add, remove, or
+reorder modules. The default global profile lists `rules/core/identity.md` and
+every universal rule module in order.
 
-After editing a module or profile, run `python3 scripts/build_config.py` to regenerate the committed files under `build/`, or `python3 scripts/build_config.py --check` to verify there is no drift. Projects reference the built files: `build/AGENTS.md` and `build/CLAUDE.md` for the default global profile, and `build/contexts/<name>.md` for context profiles. Keep `src/instructions.md` harness-neutral; loading instructions belong in the harness configuration.
+After editing a module or profile, reinstall. For a global install:
+
+```sh
+fab --scope global --harness opencode copy
+```
+
+For a project install, run `fab --harness opencode copy` from that project's
+directory.
+
+The harness reloads the composed instruction file (`AGENTS.md` or `CLAUDE.md`)
+in place. Verify nothing regressed with `nix flake check`, which runs the unit
+tests and the skills audit.

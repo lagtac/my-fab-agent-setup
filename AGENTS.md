@@ -1,27 +1,39 @@
 # my-agent-skills
 
-This repo is the source of my agent configuration. Shared content lives in `src/`. Each harness's adapter and plugins live in `src/_harnesses/<harness>/`.
+This repo is the source of my agent configuration. Shared content lives in
+`src/modules/`; each harness's adapter and plugins live in
+`src/modules/_harnesses/<harness>/`. The `fab` CLI composes selected artifacts
+into harness layouts.
 
 ## Layout
 
-- `src/skills/`, `src/commands/`, `src/agents/` — canonical corpora shared by every harness.
-- `src/rules/` — global rule modules, including context modules under `src/rules/contexts/`; `src/profiles/` selects them as ordered profiles.
-- `src/_harnesses/` — one directory per harness, holding that harness's config, links manifest, and plugins.
-- `src/experiments/` — unloaded experiments kept for reference.
-- `build/` — generated composed configuration committed to git; do not edit by hand.
+- `src/fab/` — the `fab` composition/install CLI (stdlib-only Python, >= 3.11).
+- `src/modules/rules/` — global rule modules (core, contexts, engineering,
+  languages).
+- `src/modules/agents/`, `src/modules/commands/`, `src/modules/skills/` —
+  canonical corpora shared by every harness.
+- `src/modules/_harnesses/` — one directory per harness, holding that harness's
+  config, `fab.json` adapter manifest, and plugins.
+- `src/profiles/` — flat fab profiles (`global/`, `contexts/`) that select
+  modules.
+- `src/config/fab.conf.toml` — the canonical global config, symlinkable to
+  `~/.config/fab/`.
 - `docs/` — repo-local docs, including the generated skills audit.
-- `scripts/` — repo-local maintenance scripts, such as `skills_audit.py`, `build_config.py`, and `link_config.py`.
+- `scripts/` — repo-local maintenance scripts, such as `skills_audit.py`.
 - `tests/` — repo-local tests.
 
 ## Commands
 
 - `nix develop` — enter the dev shell with Python and the documented tools.
-- `nix flake check` — run all checks (`tests`, `skills-audit`, and `config-drift`); the done check.
+- `nix flake check` — run all checks (unit tests and skills audit); the done
+  check.
 - `python3 -m unittest discover -s tests -v` — run the unit tests.
-- `python3 scripts/build_config.py` — regenerate the composed files under `build/`.
-- `python3 scripts/build_config.py --check` — check generated outputs for drift.
-- `python3 scripts/link_config.py opencode claude` — symlink built instruction files into the named harness roots.
-- `python3 scripts/skills_audit.py --check --root src/skills` — check the skill corpus.
+- `PYTHONPATH=src python3 -m fab --scope global --harness opencode copy` — compose
+  and install the global config in development.
+- `nix run .#fab -- --scope global --harness opencode copy` — run the packaged
+  `fab` CLI.
+- `python3 scripts/skills_audit.py --check --root src/modules/skills` — check
+  the skill corpus.
 - `nix run .#skills-audit -- <args>` — run the audit script from the flake.
 - `nix fmt` — format Nix files.
 
