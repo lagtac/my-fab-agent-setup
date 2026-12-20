@@ -1,0 +1,159 @@
+"""Command-line interface and orchestration for fab."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from .errors import FabError
+from .fabfile import FabDoc, compose, load_fabfile, merge, resolve_path
+from .install import (
+    build_plan,
+    load_state,
+    reconcile,
+    save_state,
+    stale_removals,
+)
+from .manifest import load_manifest, resolve_global_root
+
+
+def parse_args(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        prog="fab",
+        description="Compose and install agent artifacts into harness layouts.",
+    )
+    parser.add_argument(
+        "--config", metavar="FILE", help="bypass discovery; use this fab file as base"
+    )
+    parser.add_argument(
+        "--output",
+        metavar="DIR",
+        help="destination root (default: project scope '.', global scope harness root)",
+    )
+    parser.add_argument(
+        "--scope",
+        choices=["project", "global"],
+        default="project",
+        help="install scope (default: project)",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="overwrite or remove modified or unowned targets",
+    )
+    parser.add_argument(
+        "--harness",
+        action="append",
+        dest="harnesses",
+        metavar="HARNESS",
+        help="target harness (repeatable)",
+    )
+    parser.add_argument("command", choices=["link", "copy"], help="install mode")
+    parser.add_argument(
+        "profile",
+        nargs="?",
+        metavar="PROFILE",
+        help="positional profile layered on top of config",
+    )
+    return parser.parse_args(argv)
+
+
+def discover_global() -> Path | None:
+    base = Path.home() / ".config" / "fab"
+    toml = base / "fab.conf.toml"
+    json_file = base / "fab.conf.json"
+    has_toml = toml.exists()
+    has_json = json_file.exists()
+    if has_toml and has_json:
+        raise FabError(f"ambiguous config: both {toml} and {json_file} exist")
+    if has_toml:
+        return toml
+    if has_json:
+        return json_file
+    return None
+
+
+def discover_project() -> Path | None:
+    path = Path.cwd() / "fab.toml"
+    return path if path.exists() else None
+
+
+def _load_layers(args: argparse.Namespace) -> FabDoc:
+    layers: list[FabDoc] = []
+    if args.config:
+        layers.append(load_fabfile(Path(args.config)))
+    else:
+        global_config = discover_global()
+        if global_config is not None:
+            layers.append(load_fabfile(global_config))
+        project_config = discover_project()
+        if project_config is not None:
+            layers.append(load_fabfile(project_config))
+    if args.profile:
+        layers.append(load_fabfile(Path(args.profile)))
+
+    if not layers:
+        raise FabError("no fab file found: pass a PROFILE or --config, or add a config")
+
+    effective = layers[0]
+    for layer in layers[1:]:
+        effective = merge(effective, layer)
+    return effective
+
+
+def execute(args: argparse.Namespace) -> int:
+    effective = _load_layers(args)
+
+    if effective.modules_prefix is None:
+        raise FabError("modules_prefix is required in the root config or profile")
+    modules_prefix = resolve_path(effective.modules_prefix, effective.base_dir)
+
+    if not args.harnesses:
+        raise FabError("at least one --harness is required")
+    if args.scope == "global" and len(args.harnesses) > 1:
+        raise FabError("global scope supports exactly one harness per invocation")
+
+    manifests = {}
+    for harness in args.harnesses:
+        manifests[harness] = load_manifest(
+            modules_prefix / "_harnesses" / harness / "fab.json"
+        )
+
+    composed = compose(effective)
+
+    if args.output:
+        output_root = resolve_path(args.output, Path.cwd())
+    elif args.scope == "project":
+        output_root = Path.cwd()
+    else:
+        output_root = resolve_global_root(manifests[args.harnesses[0]])
+
+    output_roots = {harness: output_root for harness in args.harnesses}
+
+    items = build_plan(
+        composed,
+        effective.assets,
+        modules_prefix,
+        manifests,
+        args.harnesses,
+        args.scope,
+        output_root,
+        args.command,
+    )
+
+    state = load_state()
+    desired = {str(item.output) for item in items}
+    removals = stale_removals(state, desired, args.scope, output_roots)
+    reconcile(items, removals, state, args.force)
+    save_state(state)
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(sys.argv[1:] if argv is None else argv)
+    try:
+        return execute(args)
+    except FabError as error:
+        print(f"error: {error.message}", file=sys.stderr)
+        return error.exit_code

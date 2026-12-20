@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fab"
+version = "0.1.0"
+description = "Compose and install agent artifacts into harness layouts"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+fab = "fab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
