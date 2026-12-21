@@ -3,7 +3,7 @@
 Context rules apply to one kind of project. They live under
 `src/modules/rules/contexts/`, and each context profile under
 `src/profiles/contexts/` selects its module. They do not load automatically; a
-project opts in by referencing the context profile from its `fab.toml`.
+project opts in by listing the context module in its `fab.toml`.
 
 Pick the file that matches the project:
 
@@ -14,11 +14,19 @@ Pick the file that matches the project:
 
 ## Applying a context
 
-Context profiles select one context module and carry no `modules_prefix`, so
-they are composed by reference: list them in the project's `fab.toml` under
-`profiles`. The canonical global config supplies `modules_prefix` and selects
-the default universal profile, so a project that wants only the context rules
-replaces that selection with the context profile:
+The primary way is to list the context's rule module directly under `rules`,
+alongside your other rules:
+
+```toml
+rules = [
+  "rules/core/identity.md",
+  "rules/contexts/coding.md",
+]
+```
+
+Each context profile is just a one-line `rules` list (for example
+`rules = ["rules/contexts/coding.md"]`), so referencing the profile is a
+secondary shortcut that saves spelling the module path:
 
 ```toml
 profiles = [
@@ -26,7 +34,8 @@ profiles = [
 ]
 ```
 
-To keep the default universal rules and add a context, list both:
+To keep the default universal rules and add a context in one step, list both
+profiles:
 
 ```toml
 profiles = [
@@ -41,9 +50,9 @@ Then install from the project directory:
 fab --harness opencode copy
 ```
 
-`profiles` in a later layer replaces any earlier `profiles` list, so list every
-profile you want when overriding. With no global config, the project's
-`fab.toml` must also set `modules_prefix`:
+`rules` and `profiles` in a later layer replace any earlier list of the same
+key, so list everything you want when overriding. With no global config, the
+project's `fab.toml` must also set `modules_prefix`:
 
 ```toml
 [config]
@@ -53,6 +62,6 @@ modules_prefix = "~/workspace/projects/my-fab-agent-setup/src/modules"
 ## More than one context
 
 A project that spans two kinds, such as a coding project with a docs site, can
-list both context profiles in the same `profiles` array. The composed
-instruction file (`AGENTS.md` for OpenCode, `CLAUDE.md` for Claude Code) then
-carries both contexts in order.
+list both context modules directly under `rules` (or both context profiles in
+one `profiles` array). The composed instruction file (`AGENTS.md` for OpenCode,
+`CLAUDE.md` for Claude Code) then carries both contexts in order.

@@ -1,9 +1,12 @@
-# Installing configuration with fab
+# Concepts
 
 `fab` composes selected agent artifacts (rules, agents, commands, skills,
 harness assets) from a profile into harness layouts, in one command. A fab file
-works as a config layer or a composable profile; a project either copies a
-profile as `fab.toml` or references profiles from a shared collection.
+works as a config layer or a composable profile. A project profile is authored
+directly: list its rules (and any agents, commands, skills, assets) under the
+matching top-level keys, rules first. Referencing other profiles with
+`profiles` is a secondary shortcut for reusing a ready-made set. The full fab
+file schema is in `schema.md`.
 
 ## Config and profiles
 
@@ -35,6 +38,9 @@ conflict.
 ## Fresh machine
 
 1. Clone this repo under `~/workspace/projects/my-fab-agent-setup`.
-2. `ln -s ~/workspace/projects/my-fab-agent-setup/src/config/fab.conf.toml ~/.config/fab/fab.conf.toml`
-3. `fab --scope global --harness opencode copy` (or `nix run .#fab -- --scope global --harness opencode copy`).
-4. `nix flake check` to verify the unit tests and skills audit.
+2. `cd ~/workspace/projects/my-fab-agent-setup && pipx install .` (or
+   `python3 -m pip install --user .`) to get the `fab` command.
+3. `ln -s ~/workspace/projects/my-fab-agent-setup/src/config/fab.conf.toml ~/.config/fab/fab.conf.toml`
+4. `fab --scope global --harness opencode copy`.
+5. Verify with `python3 -m unittest discover -s tests -v` and
+   `python3 scripts/skills_audit.py --check --root src/modules/skills`.

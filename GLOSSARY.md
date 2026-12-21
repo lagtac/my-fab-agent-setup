@@ -43,7 +43,10 @@ A TOML or JSON document written in the fab schema.
 _Avoid_: profile file, config file (when referring to either role)
 
 **Profile**:
-A **fab file** selected as a composable unit, either directly or through a `profiles` reference.
+A **fab file** selected as a composable unit. Its primary content is its own
+lists — **rules** first, then agents, commands, skills, and assets — written
+directly; a `profiles` reference is a secondary shortcut that reuses other
+profiles.
 _Avoid_: preset, template, config
 
 **Config**:

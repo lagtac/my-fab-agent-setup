@@ -55,7 +55,7 @@ flowchart LR
     fab["fab CLI<br/>src/fab/"]
 
     config["config<br/>fab.conf.toml · fab.toml · --config"]
-    profiles["profiles<br/>src/profiles/{global,contexts}/"]
+    profiles["profiles<br/>src/profiles/{global,contexts,examples}/"]
     modules["modules<br/>src/modules/<br/>rules · agents · commands · skills"]
     manifests["harness manifests<br/>src/modules/_harnesses/{harness}/fab.json"]
     state["install state<br/>~/.local/state/fab/state.json"]

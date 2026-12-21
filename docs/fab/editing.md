@@ -1,10 +1,12 @@
-# Editing the global rules
+# Editing rules and profiles
 
 Change universal rules in `src/modules/rules/core/` and context rule modules in
 `src/modules/rules/contexts/`. Profiles in `src/profiles/` are flat lists of
 module paths relative to the modules prefix; edit a profile to add, remove, or
-reorder modules. The default global profile lists `rules/core/identity.md` and
-every universal rule module in order.
+reorder modules. Authoring a project profile is the same thing: list the rule
+modules you want under `rules`, then agents, commands, and skills under their
+own keys. The default global profile lists `rules/core/identity.md` and every
+universal rule module in order. The full profile schema is in `schema.md`.
 
 After editing a module or profile, reinstall. For a global install:
 
@@ -16,5 +18,5 @@ For a project install, run `fab --harness opencode copy` from that project's
 directory.
 
 The harness reloads the composed instruction file (`AGENTS.md` or `CLAUDE.md`)
-in place. Verify nothing regressed with `nix flake check`, which runs the unit
-tests and the skills audit.
+in place. Verify nothing regressed by running the unit tests and the skills
+audit (see `getting-started.md`).

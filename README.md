@@ -10,8 +10,8 @@ OpenCode and Claude Code expect.
   engineering, languages), `agents/`, `commands/`, and `skills/` — plus
   `_harnesses/<harness>/` for each harness's config, `fab.json` adapter
   manifest, and plugins.
-- `src/profiles/` holds flat fab profiles (`global/`, `contexts/`) that select
-  modules by path.
+- `src/profiles/` holds flat fab profiles (`global/`, `contexts/`, `examples/`)
+  that select modules by path.
 - `src/fab/` is the `fab` CLI (stdlib-only Python, ≥ 3.11). It merges config
   layers, resolves profile references, composes rules into one instruction file
   per harness, and installs (`link` or `copy`) the selected artifacts into the
@@ -19,40 +19,46 @@ OpenCode and Claude Code expect.
 - `src/config/fab.conf.toml` is the canonical global config, symlinkable to
   `~/.config/fab/`.
 
-## Getting started
+## Install
 
-New machine or first install? Follow [docs/getting-started.md](docs/getting-started.md).
+```sh
+pipx install .               # recommended: isolated venv, `fab` on your PATH
+# or, with just pip:
+python3 -m pip install --user .
+```
+
+Then run `fab --help`. The full walkthrough (config symlink, global install,
+project install) is in [docs/fab/getting-started.md](docs/fab/getting-started.md).
 
 ## Development
 
 ```sh
-nix develop                              # dev shell (Python, git, ripgrep, …)
+nix develop                              # dev shell (Python, git, ripgrep, …) — optional
 python3 -m unittest discover -s tests -v # unit tests
-nix flake check                          # unit tests + skills audit
+python3 scripts/skills_audit.py --check --root src/modules/skills  # skills audit
 ```
 
-Run `fab` in development without installing it:
+Run `fab` without installing it (development only):
 
 ```sh
 PYTHONPATH=src python3 -m fab --help
 ```
 
-Or run the packaged CLI from the flake:
+or via the flake:
 
 ```sh
 nix run .#fab -- --help
 ```
 
-Install commands live in [docs/getting-started.md](docs/getting-started.md).
-
 ## Documentation
 
-- `docs/getting-started.md` — end-to-end setup and daily use of `fab`.
-- `docs/linking.md` — `fab` config, profiles, install modes, and reconciliation.
-- `docs/fab-architecture.md` — how `src/fab/` is structured and how it composes
-  and installs.
-- `docs/editing-global-rules.md` — how to edit rule modules and profiles.
-- `docs/rule-contexts.md` — the context profiles and how to apply them.
+- `docs/fab/` — the `fab` CLI, read in order:
+  - `getting-started.md` — end-to-end setup and daily use.
+  - `concepts.md` — config, profiles, install modes, and reconciliation.
+  - `schema.md` — the full fab-file (profile) schema.
+  - `contexts.md` — the context profiles and how to apply them.
+  - `editing.md` — how to edit rule modules and profiles.
+  - `architecture.md` — how `src/fab/` is structured and how it composes and installs.
 - `docs/skills/project-memory-skills.md` — the status/worklog/roadmap/changelog skills.
 - `docs/agents/` — issue-tracker, triage-labels, and domain-doc conventions.
 - `docs/adr/` — architecture decision records.
