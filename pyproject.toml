@@ -12,5 +12,8 @@ dependencies = []
 [project.scripts]
 fab = "fab.cli:main"
 
+[dependency-groups]
+dev = ["ruff", "debugpy"]
+
 [tool.setuptools.packages.find]
 where = ["src"]

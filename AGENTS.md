@@ -24,16 +24,22 @@ into harness layouts.
 
 ## Commands
 
-- `nix develop` — enter the dev shell with Python and the documented tools.
-- `nix flake check` — run all checks (unit tests and skills audit); the done
-  check.
-- `python3 -m unittest discover -s tests -v` — run the unit tests.
-- `PYTHONPATH=src python3 -m fab --scope global --harness opencode copy` — compose
-  and install the global config in development.
+- `pipx install .` (or `python3 -m pip install --user .`) — install the `fab`
+  command.
+- `uv sync` — create/update `.venv` and install the dev tools (ruff, debugpy);
+  no nix required.
+- `uv run ruff check .` / `uv run ruff format .` — lint / format the Python.
+- `nix develop` — enter the dev shell with the documented tools (Python is
+  uv-managed).
+- `nix flake check` — validate the flake and packaging (no Python tests; those
+  run under uv).
+- `uv run python -m unittest discover -s tests -v` — run the unit tests.
+- `fab --scope global --harness opencode copy` — compose and install the global
+  config.
 - `nix run .#fab -- --scope global --harness opencode copy` — run the packaged
   `fab` CLI.
-- `python3 scripts/skills_audit.py --check --root src/modules/skills` — check
-  the skill corpus.
+- `uv run python scripts/skills_audit.py --check --root src/modules/skills` —
+  check the skill corpus.
 - `nix run .#skills-audit -- <args>` — run the audit script from the flake.
 - `nix fmt` — format Nix files.
 
