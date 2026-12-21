@@ -46,6 +46,7 @@ deps). Delegation keeps one owner; re-implementation creates two.
 The check layer follows the same one-owner rule. The `Makefile` is the single
 entry point — no second command runs a check. Scaffolds live in
 `~/workspace/projects/scaffolds/` (`python/`, `ts/`); copy one to start a project.
+Each ships a `flake.nix` dev shell for the nix variant (see "The nix boundary").
 
 | Stack | Lint + format | Types | Tests | Entry point |
 | --- | --- | --- | --- | --- |
