@@ -2,7 +2,7 @@
 name: my-arch-diagrams
 description: >
   Draw architecture diagrams for a codebase, package, or subsystem. Trigger on
-  "architecture diagram", "component diagram", "context diagram", "data-flow",
+  "draw diagram", "architecture diagram", "component diagram", "context diagram", "data-flow",
   or "class diagram". Match each structural facet of the domain to the right
   diagram type and render them as Mermaid in one Markdown doc.
 ---
