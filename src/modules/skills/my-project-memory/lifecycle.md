@@ -33,10 +33,6 @@ kinds use different commands.
 - Cross-repo targets use an absolute web URL.
 - A moved or renamed doc: run `git grep` on the old path across the lifecycle
   files and `docs/`, and repoint every link.
-- Before commit, run `scripts/link-check.py <file>`. Fix every `new` problem;
-  list every `old` one to the user, one line each, and leave it. If the script
-  is missing or exits `2`, check the new links by hand.
-
 ## File conventions
 
 - Every lifecycle file opens with a `skill: <owning skill>` front-matter line.

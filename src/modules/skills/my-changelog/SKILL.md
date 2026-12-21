@@ -105,10 +105,7 @@ Follow the link discipline in `../my-project-memory/lifecycle.md`. An entry for 
 - The entry sits under the heading its reader scans. Deploy changes go under `### Deployment Contract`, never `### Added`.
 - The change has landed on the main branch. When you are unsure, ask before you commit.
 - Internal work still has no entry, by rule 1.
-- Run the link check from `../my-project-memory/lifecycle.md`.
 - A broad audit of old entries runs only when the user asks for one.
-
-Done when no `new` problem remains unresolved.
 
 ### 9. Commit
 

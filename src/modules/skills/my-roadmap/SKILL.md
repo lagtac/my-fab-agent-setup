@@ -174,7 +174,7 @@ There is no paired changelog commit; strategy and releases are decoupled. The re
 Edit-scoped only:
 
 - The horizon is one of the defined names.
-- The spec link resolves. Run the link check from `../my-project-memory/lifecycle.md`.
+- The spec link resolves.
 - The row is outcome plus link, at index level. It names no ticket.
 - No ✅ row or done-list has crept back in.
 - The markdown table or list is still well-formed.
