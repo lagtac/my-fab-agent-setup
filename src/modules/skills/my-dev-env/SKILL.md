@@ -1,0 +1,90 @@
+---
+name: my-dev-env
+description: >
+  Set up a project's dev environment, tooling, and check layer by stack. Trigger
+  on "set up the dev environment", "set up tooling", or a nix + language mix.
+  One owner per resource: the language toolchain owns the interpreter and deps;
+  nix keeps system tools and packaging; the Makefile owns the check verbs.
+disable-model-invocation: true
+---
+
+# Set up the dev environment
+
+Decide the tooling for the stack, then apply it.
+
+## The rule
+
+Every resource — toolchain, dependencies, dev tools — has one **single source of
+truth**. Default that owner to the language's own toolchain; nix keeps only what
+the toolchain can't provide. Two managers for one resource is the failure mode;
+its symptom is a stale `PYTHONPATH` or `NODE_PATH` leaking the wrong layer.
+
+nix may *delegate* to the toolchain (`uv sync` in a `shellHook`); it never
+*re-implements* it (`python3Packages.*`, `nodePackages.*` for the project's own
+deps). Delegation keeps one owner; re-implementation creates two.
+
+## Decide
+
+1. Name the stack — which language, and is nix present (`flake.nix`, `.envrc`,
+   NixOS)?
+2. Pick one owner per resource from the table.
+3. Apply the nix boundary: the dev shell lists only what the toolchain can't
+   provide, and no cross-layer `PYTHONPATH` / `NODE_PATH` survives.
+
+## Pick the owner
+
+| Stack | Toolchain + deps owner | nix keeps |
+| --- | --- | --- |
+| Python | uv — `.python-version`, `pyproject.toml`, `uv.lock` | — |
+| TypeScript | corepack/pnpm (or npm/bun) + a Node version manager + lockfile | — |
+| nix only | nix | everything — a byte-identical env, or a stack with no standard manager (C/C++) |
+| nix + Python | uv | system tools, native libs, packaging |
+| nix + TypeScript | the JS toolchain | system tools, native-module deps, packaging |
+
+## Pick the checks
+
+The check layer follows the same one-owner rule. The `Makefile` is the single
+entry point — no second command runs a check. Scaffolds live in
+`~/workspace/projects/scaffolds/` (`python/`, `ts/`); copy one to start a project.
+
+| Stack | Lint + format | Types | Tests | Entry point |
+| --- | --- | --- | --- | --- |
+| Python | ruff | pyright | pytest | `make check` |
+| TypeScript | biome | tsc --noEmit | vitest | `make check` |
+
+Verbs, same shape in every repo:
+
+- `make check` — the gate: lint + typecheck + test. CI runs this.
+- `make lint` — fast checks only. The pre-commit hook runs this.
+- `make format` — autofix; run before committing, never in CI or the hook.
+
+Versions come from the lockfile (`uv.lock`, `pnpm-lock.yaml`), never a global
+install. nix keeps no linter or formatter for the project's own code.
+
+The hook runs `make lint` only; typecheck and test belong to CI. A global
+`core.hooksPath` (scoped by `includeIf` in `~/.gitconfig`) dispatches to a
+repo's `.githooks/pre-commit` when present, so policy hooks and the tooling hook
+stay separate owners.
+
+## The nix boundary
+
+Shared shape for nix + Python and nix + TypeScript:
+
+- `devShell` packages list only what the toolchain can't provide — git, ripgrep,
+  gawk, native libs. The toolchain provides the interpreter, deps, dev tools.
+- `shellHook` clears the leak (`unset PYTHONPATH`, `unset NODE_PATH`) and, for
+  one-command onboarding, delegates (`uv sync`, `pnpm install`).
+- `nix build` / `nix run` package and install the artifact — nix's retained value.
+- The done check runs under the toolchain (`uv run …`, `pnpm …`); `nix flake
+  check` validates packaging only, because the sandbox can't run the toolchain
+  (no network, read-only source).
+
+## Catch double ownership
+
+A dev shell listing the language's package set for the project's own deps, or a
+`PYTHONPATH` / `NODE_PATH` / `NIX_LDFLAGS` pointing at the wrong layer. Fix by
+removing the wrong owner, not by patching the path.
+
+For checks: a second entry point — `package.json` scripts duplicating the
+`Makefile` verbs — or a linter installed globally instead of via the lockfile.
+Fix by removing the second owner.
