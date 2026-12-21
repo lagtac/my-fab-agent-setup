@@ -23,6 +23,10 @@ nix may *delegate* to the toolchain (`uv sync` in a `shellHook`); it never
 *re-implements* it (`python3Packages.*`, `nodePackages.*` for the project's own
 deps). Delegation keeps one owner; re-implementation creates two.
 
+Resolution is a cascade, not a flat `PATH`: the project runner (`pnpm exec`,
+`uv run`, `make`) first, then the `nix develop` shell, then the `nix profile`.
+An earlier layer wins; a later layer is only a fallback.
+
 ## Decide
 
 1. Name the stack — which language, and is nix present (`flake.nix`, `.envrc`,
@@ -51,13 +55,17 @@ Each ships a `flake.nix` dev shell for the nix variant (see "The nix boundary").
 | Stack | Lint + format | Types | Tests | Entry point |
 | --- | --- | --- | --- | --- |
 | Python | ruff | pyright | pytest | `make check` |
-| TypeScript | biome | tsc --noEmit | vitest | `make check` |
+| TypeScript | oxlint + oxfmt | tsc --noEmit | vitest | `make check` |
 
 Verbs, same shape in every repo:
 
 - `make check` — the gate: lint + typecheck + test. CI runs this.
 - `make lint` — fast checks only. The pre-commit hook runs this.
 - `make format` — autofix; run before committing, never in CI or the hook.
+
+Run checks through the project runner, never a bare tool name: a bare `tsc` or
+`oxlint` resolves against `PATH` and hits the global layer, skipping the
+project's locked version.
 
 Versions come from the lockfile (`uv.lock`, `pnpm-lock.yaml`), never a global
 install. nix keeps no linter or formatter for the project's own code.
