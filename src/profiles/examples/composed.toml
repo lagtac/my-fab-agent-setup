@@ -1,0 +1,18 @@
+# Example project profile: reuse ready-made profiles plus your own rules.
+#
+# `profiles` is a secondary shortcut that pulls in whole profiles at once. Your
+# own `rules` (and other lists) still append after the referenced profiles
+# compose.
+
+profiles = [
+  "~/workspace/projects/my-fab-agent-setup/src/profiles/global/default.toml",
+  "~/workspace/projects/my-fab-agent-setup/src/profiles/contexts/coding.toml",
+]
+
+rules = [
+  # Your own rules, appended after the referenced profiles.
+  "rules/contexts/writing.md",
+]
+
+[config]
+modules_prefix = "~/workspace/projects/my-fab-agent-setup/src/modules"

@@ -1,0 +1,21 @@
+# Example project profile: author rules directly.
+#
+# The primary way to write a project fab.toml is to list your rules under the
+# `rules` key. Paths are relative to `modules_prefix` (set here so the example
+# is self-contained; without it, `modules_prefix` is inherited from the global
+# config in ~/.config/fab/).
+#
+# Run from the project directory:
+#   fab --harness opencode copy
+
+rules = [
+  "rules/core/identity.md",
+  "rules/core/critical-thinking.md",
+  "rules/core/communication.md",
+  "rules/core/git.md",
+  "rules/contexts/coding.md",
+  # Add your own rules, e.g. "rules/my-project.md".
+]
+
+[config]
+modules_prefix = "~/workspace/projects/my-fab-agent-setup/src/modules"

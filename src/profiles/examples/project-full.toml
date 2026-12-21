@@ -1,0 +1,16 @@
+# Example project profile: rules first, then agents, commands, skills, assets.
+#
+# A profile's working material is rules; agents, commands, and skills come
+# after, and `assets` maps harness files. List each artifact directly — this is
+# the primary authoring style.
+
+rules    = ["rules/core/identity.md", "rules/contexts/coding.md"]
+agents   = ["agents/reviewer.md"]
+commands = ["commands/commit.md"]
+skills   = ["skills/my-project-memory/"]
+
+[config]
+modules_prefix = "~/workspace/projects/my-fab-agent-setup/src/modules"
+
+[assets]
+opencode = ["opencode.json"]
