@@ -72,3 +72,27 @@ _Avoid_: client, platform
 **Harness adapter**:
 The manifest and layout that map **artifacts** onto one **harness**.
 _Avoid_: driver, plugin
+
+## Rules
+
+**Rule**:
+A prose directive the agent follows, stored in `src/modules/rules/` and selected
+by a profile. It states what to do; a permission or a script enforces it
+(ADR-0005). Not a skill (a procedure) or a permission (a control).
+_Avoid_: instruction, prompt
+
+**Instruction**:
+A rule as the harness renders it into the composed instruction file — `AGENTS.md`
+for OpenCode, `CLAUDE.md` for Claude Code.
+_Avoid_: rule (when you mean the installed file)
+
+**Global rule**:
+A rule that loads in every session, independent of the project. It lives in
+`rules/core/`. Not the same as global *scope* (the harness-global install target
+in fab).
+_Avoid_: default rule, universal rule
+
+**Context rule**:
+An opt-in rule module for one kind of work — coding, research, writing, or a
+language. Selected per project. Not the LLM context window.
+_Avoid_: profile, layer

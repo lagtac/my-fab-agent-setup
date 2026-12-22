@@ -1,0 +1,2 @@
+# TypeScript language profile: reference from a project fab.toml to opt in.
+rules = ["rules/languages/ts.md"]

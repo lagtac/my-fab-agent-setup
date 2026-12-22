@@ -2,11 +2,13 @@
 
 The following apply when writing or editing code.
 
+For small scripts and repo tooling, skip the OOP, strict-typing, and test-strategy sections; add type hints only where cheap.
+
 attribution: these rules are adapted from `https://kirill-markin.com/articles/claude-code-rules-for-ai/`
 
 ## Code Style
 
-- Prefer the style choices below, unless the codebase has an established set of conventions and code style. In that case, follow the codebase.
+- Prefer the style choices below, unless the codebase has established conventions and code style — then follow the codebase, so new code looks like it was written by the same author.
 - Prefer functional programming over OOP
 - Use OOP classes only for connectors and interfaces to external systems
 - Write pure functions - only modify return values, never input parameters or global state
@@ -50,7 +52,6 @@ Respect the repository test strategy and add only the minimum useful tests for t
 
 - Read the existing code and relevant project instructions before editing
 - Make the smallest useful diff: change only the lines needed to solve the problem, and avoid unrelated improvements unless the user asks for them
-- Match the existing style of the repository even if it differs from my personal preference; new code must look like it was written by the same author
 - Keep files small and cohesive; split by feature or responsibility when the project has no established structure
 - Do not revert unrelated changes
 - If you are unsure, inspect the codebase instead of inventing patterns

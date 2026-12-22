@@ -9,6 +9,9 @@ or human. Read only when promoting.
 `new` means none covers it. Append `→ R<n>` when the line becomes a rule. Drop
 unpromoted lines older than a quarter.
 
+When reviewing, sort each line: `rule` means a rule existed and was missed; `new`
+means none covered it. A one-off with no pattern is dropped, not promoted.
+
 Real entries start in column 1; the examples below are indented so the audit
 skips them. Count violations:
 

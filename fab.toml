@@ -5,13 +5,9 @@
 #   fab --harness opencode copy
 
 rules = [
-  "rules/core/identity.md",
   "rules/engineering/engineering.md",
-  "rules/engineering/engineering-rules-journal.md",
-  "rules/engineering/engineering-rules-process.md",
-  "rules/engineering/simplicity.md",
-  "rules/contexts/coding-light.md",
-  "rules/contexts/writing.md",
+  "rules/contexts/coding.md",
+  "rules/languages/py.md",
 ]
 
 skills = ["skills/my-dev-env/"]

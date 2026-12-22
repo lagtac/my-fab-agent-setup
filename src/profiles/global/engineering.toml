@@ -2,7 +2,5 @@
 rules = [
   "rules/core/identity.md",
   "rules/engineering/engineering.md",
-  "rules/engineering/engineering-rules-journal.md",
-  "rules/engineering/engineering-rules-process.md",
   "rules/engineering/simplicity.md",
 ]

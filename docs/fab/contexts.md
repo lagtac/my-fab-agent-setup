@@ -7,8 +7,7 @@ project opts in by listing the context module in its `fab.toml`.
 
 Pick the file that matches the project:
 
-- `src/profiles/contexts/coding.toml` — applications and services.
-- `src/profiles/contexts/coding-light.toml` — small scripts and repo tooling.
+- `src/profiles/contexts/coding.toml` — applications, services, and small scripts.
 - `src/profiles/contexts/research.toml` — research tasks.
 - `src/profiles/contexts/writing.toml` — writing tasks.
 
@@ -65,3 +64,27 @@ A project that spans two kinds, such as a coding project with a docs site, can
 list both context modules directly under `rules` (or both context profiles in
 one `profiles` array). The composed instruction file (`AGENTS.md` for OpenCode,
 `CLAUDE.md` for Claude Code) then carries both contexts in order.
+
+## Language rules
+
+Language rules live in `src/modules/rules/languages/` (`py.md`, `ts.md`) and
+carry per-language conventions — style, typing, structure. They never name a
+linter or formatter: tool choice has one owner (the scaffold's `Makefile` and
+the `my-dev-env` skill), and repeating it here would split that owner.
+
+They opt in exactly like contexts — list the module directly, or reference the
+one-line profile in `src/profiles/languages/`:
+
+```toml
+rules = ["rules/contexts/coding.md", "rules/languages/py.md"]
+```
+
+## Tooling rules
+
+Tooling rules live in `src/modules/rules/tooling/` and carry the check-layer
+convention — the `make` verbs a scaffolded project exposes, with the `Makefile`
+owning what each verb runs. Opt in by listing the module:
+
+```toml
+rules = ["rules/contexts/coding.md", "rules/tooling/check-layer.md"]
+```

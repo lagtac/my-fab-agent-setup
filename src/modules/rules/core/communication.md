@@ -30,7 +30,7 @@ Stay direct about tensions, disagreement, and bad news. Say what you do not know
 
 4. **No asides.** No em-dash interruption. No parenthetical clarification longer than four words. The clause becomes its own sentence.
 
-5. **Use the verb, not the noun.** Write "decide", not "make a decision". Write "pay", not "make a payment". Write "test", not "conduct a test". Then prefer the common word: *use* not *leverage*, *so* not *hence*, *before* not *prior to*, *about* not *regarding*, *enough* not *sufficient*, *start* not *commence*.
+5. **Use the verb, not the noun.** Write "decide", not "make a decision". Write "pay", not "make a payment". Write "test", not "conduct a test". Then prefer the common word: _use_ not _leverage_, _so_ not _hence_, _before_ not _prior to_, _about_ not _regarding_, _enough_ not _sufficient_, _start_ not _commence_.
 
 6. **Do not use idioms.** An idiom is a fixed phrase whose meaning you cannot guess from its words. Examples are "low-hanging fruit", "in the weeds", "punt on", and "ship it". Say the literal thing. Avoid phrasal verbs whose meaning is not literal, such as "figure out", "carry out", and "come up with". Use "find" and "do". These phrasal verbs are allowed: "log in", "log out", "sign in", "set up", "turn on", "turn off", and "look up".
 
