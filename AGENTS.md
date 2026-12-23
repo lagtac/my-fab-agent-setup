@@ -26,14 +26,17 @@ into harness layouts.
 
 - `pipx install .` (or `python3 -m pip install --user .`) — install the `fab`
   command.
-- `uv sync` — create/update `.venv` and install the dev tools (ruff, debugpy);
-  no nix required.
-- `uv run ruff check .` / `uv run ruff format .` — lint / format the Python.
-- `nix develop` — enter the dev shell with the documented tools (Python is
-  uv-managed).
+- `make setup` — `uv sync`: create/update `.venv` and install the dev tools
+  (ruff, pyright, pytest); no nix required.
+- `make format` — format the Python.
+- `make lint` — lint the Python (the pre-commit hook runs this).
+- `make typecheck` — run pyright.
+- `make test` — run pytest.
+- `make check` — the gate: lint + typecheck + test.
+- `nix develop` — enter the dev shell with the system tools (Python is
+  uv-managed); run `make setup` inside it.
 - `nix flake check` — validate the flake and packaging (no Python tests; those
-  run under uv).
-- `uv run python -m unittest discover -s tests -v` — run the unit tests.
+  run through the Makefile).
 - `fab --scope global --harness opencode install` — compose and install the global
   config.
 - `nix run .#fab -- --scope global --harness opencode install` — run the packaged

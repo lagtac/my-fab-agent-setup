@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 .direnv/
 .ruff_cache/
+.pytest_cache/
 build/
 *.egg-info/
 result

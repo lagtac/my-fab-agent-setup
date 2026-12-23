@@ -34,15 +34,18 @@ project install) is in [docs/fab/getting-started.md](docs/fab/getting-started.md
 ## Development
 
 ```sh
-nix develop                              # dev shell (Python, git, ripgrep, …) — optional
-python3 -m unittest discover -s tests -v # unit tests
-python3 scripts/skills_audit.py --check --root src/modules/skills  # skills audit
+make setup  # uv sync: install dependencies and dev tools
+make check  # lint + typecheck + test
 ```
+
+`nix develop` is optional: it provides the system tools (git, gawk, ripgrep);
+Python and the dev tools come from uv. Run `make setup` inside the shell. The
+global pre-commit hook runs `make lint` through `.githooks/pre-commit`.
 
 Run `fab` without installing it (development only):
 
 ```sh
-PYTHONPATH=src python3 -m fab --help
+uv run fab --help
 ```
 
 or via the flake:

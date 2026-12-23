@@ -44,20 +44,20 @@ def load_fabfile(path: Path) -> FabDoc:
     try:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
-        raise FabError(f"missing fab file: {path}")
+        raise FabError(f"missing fab file: {path}") from None
     except (OSError, UnicodeDecodeError) as error:
-        raise FabError(f"cannot read fab file {path}: {error}")
+        raise FabError(f"cannot read fab file {path}: {error}") from error
 
     if path.suffix == ".json":
         try:
             data = json.loads(text)
         except json.JSONDecodeError as error:
-            raise FabError(f"invalid JSON in {path}: {error}")
+            raise FabError(f"invalid JSON in {path}: {error}") from error
     else:
         try:
             data = tomllib.loads(text)
         except tomllib.TOMLDecodeError as error:
-            raise FabError(f"invalid TOML in {path}: {error}")
+            raise FabError(f"invalid TOML in {path}: {error}") from error
 
     return _parse(data, path)
 
@@ -71,8 +71,7 @@ def _parse(data: object, path: Path) -> FabDoc:
         if key not in allowed:
             if key == "profile":
                 raise FabError(
-                    f"{path}: cosmetic [profile.*] wrappers are not supported; "
-                    "use a flat fab file"
+                    f"{path}: cosmetic [profile.*] wrappers are not supported; use a flat fab file"
                 )
             raise FabError(f"{path}: unknown key {key!r}")
 
@@ -103,9 +102,7 @@ def _parse(data: object, path: Path) -> FabDoc:
         value = data.get(key)
         if value is None:
             lists[key] = None
-        elif not isinstance(value, list) or any(
-            not isinstance(entry, str) for entry in value
-        ):
+        elif not isinstance(value, list) or any(not isinstance(entry, str) for entry in value):
             raise FabError(f"{path}: {key} must be a list of strings")
         else:
             lists[key] = value

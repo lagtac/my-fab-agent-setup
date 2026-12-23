@@ -99,8 +99,14 @@ def make_modules(root: Path, *, opencode=None, claude=None) -> Path:
     write(root / "agents" / "reviewer.md", "# Reviewer\n")
     write(root / "commands" / "commit.md", "# Commit\n")
     write(root / "extra" / "reviewer.md", "# Different reviewer\n")
-    write(root / "skills" / "alpha" / "SKILL.md", "---\nname: alpha\ndescription: Alpha skill\n---\n\n# Alpha\n")
-    write(root / "skills" / "beta" / "SKILL.md", "---\nname: beta\ndescription: Beta skill\n---\n\n# Beta\n")
+    write(
+        root / "skills" / "alpha" / "SKILL.md",
+        "---\nname: alpha\ndescription: Alpha skill\n---\n\n# Alpha\n",
+    )
+    write(
+        root / "skills" / "beta" / "SKILL.md",
+        "---\nname: beta\ndescription: Beta skill\n---\n\n# Beta\n",
+    )
     write(root / "_harnesses" / "opencode" / "opencode.json", '{"model": "x"}\n')
     write(root / "_harnesses" / "claude" / "CLAUDE.md", "# Claude config\n")
     write(root / "_harnesses" / "opencode" / "fab.json", json.dumps(opencode or OPENCODE_MANIFEST))
@@ -150,7 +156,7 @@ class WorkTree:
     def run(self, *args: str) -> subprocess.CompletedProcess[str]:
         return run_fab(self.project, self.home, self.state_home, *args)
 
-    def __enter__(self) -> "WorkTree":
+    def __enter__(self) -> WorkTree:
         return self
 
     def __exit__(self, *exc) -> None:
@@ -169,13 +175,10 @@ class RulesInstallTest(unittest.TestCase):
             result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             expected = (
-                f"{REGION_START}\n"
-                f"{MARKER}\n\n# Identity\n\nIdentity body.\n\n# Plan\n\nPlan body.\n"
+                f"{REGION_START}\n\n\n# Identity\n\nIdentity body.\n\n# Plan\n\nPlan body.\n"
                 f"{REGION_END}\n"
             )
-            self.assertEqual(
-                (w.project / "AGENTS.md").read_text(encoding="utf-8"), expected
-            )
+            self.assertEqual((w.project / "AGENTS.md").read_text(encoding="utf-8"), expected)
 
     def test_no_rules_emits_no_instruction_file(self) -> None:
         with WorkTree() as w:
@@ -262,8 +265,14 @@ class DiscoveryTest(unittest.TestCase):
 
     def test_ambiguous_global_config_is_an_error(self) -> None:
         with WorkTree() as w:
-            write(w.home / ".config" / "fab" / "fab.conf.toml", fab_toml(config={"modules_prefix": "modules"}))
-            write(w.home / ".config" / "fab" / "fab.conf.json", '{"config": {"modules_prefix": "x"}}\n')
+            write(
+                w.home / ".config" / "fab" / "fab.conf.toml",
+                fab_toml(config={"modules_prefix": "modules"}),
+            )
+            write(
+                w.home / ".config" / "fab" / "fab.conf.json",
+                '{"config": {"modules_prefix": "x"}}\n',
+            )
             result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertIn("ambiguous", result.stderr)
@@ -324,9 +333,7 @@ class DiscoveryTest(unittest.TestCase):
             )
             overlay = w.root / "overlay.toml"
             write(overlay, fab_toml(lists={"rules": ["rules/core/plan.md"]}))
-            result = w.run(
-                "--config", str(cfg), "--harness", "opencode", "install", str(overlay)
-            )
+            result = w.run("--config", str(cfg), "--harness", "opencode", "install", str(overlay))
             self.assertEqual(result.returncode, 0, result.stderr)
             text = (w.project / "AGENTS.md").read_text()
             self.assertIn("# Plan", text)
@@ -390,9 +397,7 @@ class CompositionTest(unittest.TestCase):
             )
             result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(
-                (w.project / "AGENTS.md").read_text().count("# Identity"), 1
-            )
+            self.assertEqual((w.project / "AGENTS.md").read_text().count("# Identity"), 1)
 
     def test_empty_list_clears_inherited_rules(self) -> None:
         with WorkTree() as w:
@@ -414,8 +419,10 @@ class CompositionTest(unittest.TestCase):
             write(
                 cfg,
                 json.dumps(
-                    {"config": {"modules_prefix": str(w.modules)},
-                     "rules": ["rules/core/identity.md"]}
+                    {
+                        "config": {"modules_prefix": str(w.modules)},
+                        "rules": ["rules/core/identity.md"],
+                    }
                 ),
             )
             result = w.run("--config", str(cfg), "--harness", "opencode", "install")
@@ -474,14 +481,24 @@ class KindsTest(unittest.TestCase):
                 "project": {"instructions": "AGENTS.md", "agents": ".opencode/agents"},
             }
             write(w.modules / "_harnesses" / "opencode" / "fab.json", json.dumps(manifest))
-            w.profile(fab_toml(lists={"skills": ["skills/alpha/"]}, config={"modules_prefix": "modules"}))
+            w.profile(
+                fab_toml(
+                    lists={"skills": ["skills/alpha/"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
             result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertIn("skills", result.stderr)
 
     def test_missing_module_is_an_error(self) -> None:
         with WorkTree() as w:
-            w.profile(fab_toml(lists={"rules": ["rules/core/nope.md"]}, config={"modules_prefix": "modules"}))
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/nope.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
             result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertFalse((w.project / "AGENTS.md").exists())
@@ -890,8 +907,7 @@ class RulesRegionTest(unittest.TestCase):
                 )
             )
             corrupt = (
-                f"{REGION_START}\n# Old\n{REGION_END}\n"
-                f"{REGION_START}\n# Old again\n{REGION_END}\n"
+                f"{REGION_START}\n# Old\n{REGION_END}\n{REGION_START}\n# Old again\n{REGION_END}\n"
             )
             write(w.project / "AGENTS.md", corrupt)
             result = w.run("--harness", "opencode", "install")
@@ -938,8 +954,7 @@ class RulesRegionTest(unittest.TestCase):
                         "harness": "opencode",
                         "mode": "copy",
                         "source": None,
-                        "fingerprint": "digest:"
-                        + hashlib.sha256(old.encode("utf-8")).hexdigest(),
+                        "fingerprint": "digest:" + hashlib.sha256(old.encode("utf-8")).hexdigest(),
                     }
                 }
             }

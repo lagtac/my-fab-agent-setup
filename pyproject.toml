@@ -14,7 +14,28 @@ fab = "fab.cli:main"
 rule-bench = "rulebench.cli:main"
 
 [dependency-groups]
-dev = ["ruff", "debugpy"]
+dev = [
+    "ruff",
+    "debugpy",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["src/modules"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pyright]
+include = ["src/fab", "src/rulebench", "tests", "scripts"]
+exclude = [".venv", "build", "src/modules"]
+typeCheckingMode = "basic"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

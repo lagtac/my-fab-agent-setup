@@ -91,9 +91,7 @@ class RewordTest(BenchTest):
         work, root = self.make_tree()
         result = self.invoke(work, root, "reword", "R1", "--text", "Do the reading first.")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(
-            (work / "out" / "original").read_text(encoding="utf-8"), CODING
-        )
+        self.assertEqual((work / "out" / "original").read_text(encoding="utf-8"), CODING)
         reworded = (work / "out" / "reworded").read_text(encoding="utf-8")
         self.assertIn("- **R1 Ground before naming.** Do the reading first.", reworded)
         self.assertNotIn("Read the file before you name a flag.", reworded)

@@ -90,6 +90,8 @@ def reword_directive(text: str, directive: Directive, replacement: str) -> str:
     content = first.rstrip("\r\n")
     ending = first[len(content) :]
     match = DIRECTIVE_RE.match(content)
+    if match is None:
+        raise BenchError(f"directive at {directive.path}:{directive.start + 1} has no rule marker")
     prefix = content[: match.end()]
     new_first = prefix + " " + replacement + ending
     return "".join(lines[: directive.start] + [new_first] + lines[directive.end :])
@@ -125,9 +127,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         prog="rule-bench",
         description="Evaluate one rule at a time: emit variants and a keep/drop verdict.",
     )
-    parser.add_argument(
-        "--root", metavar="DIR", required=True, help="rule tree root to scan"
-    )
+    parser.add_argument("--root", metavar="DIR", required=True, help="rule tree root to scan")
     parser.add_argument(
         "--output",
         metavar="DIR",
@@ -140,9 +140,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 
     reword = subparsers.add_parser("reword", help="emit original/reworded variants")
     reword.add_argument("id", metavar="ID", help="rule id, e.g. R1")
-    reword.add_argument(
-        "--text", metavar="TEXT", required=True, help="replacement directive body"
-    )
+    reword.add_argument("--text", metavar="TEXT", required=True, help="replacement directive body")
 
     verdict_parser = subparsers.add_parser("verdict", help="print keep or drop")
     verdict_parser.add_argument("id", metavar="ID", help="rule id, e.g. R1")

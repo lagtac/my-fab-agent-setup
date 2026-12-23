@@ -123,9 +123,7 @@ def execute(args: argparse.Namespace) -> int:
 
     manifests = {}
     for harness in args.harnesses:
-        manifests[harness] = load_manifest(
-            modules_prefix / "_harnesses" / harness / "fab.json"
-        )
+        manifests[harness] = load_manifest(modules_prefix / "_harnesses" / harness / "fab.json")
 
     composed = compose(effective)
 

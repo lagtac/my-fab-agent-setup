@@ -30,14 +30,14 @@ def load_manifest(path: Path) -> Manifest:
     try:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
-        raise FabError(f"unknown harness or missing manifest: {path.name}")
+        raise FabError(f"unknown harness or missing manifest: {path.name}") from None
     except OSError as error:
-        raise FabError(f"cannot read manifest {path}: {error}")
+        raise FabError(f"cannot read manifest {path}: {error}") from error
 
     try:
         data = json.loads(text)
     except json.JSONDecodeError as error:
-        raise FabError(f"invalid manifest JSON in {path}: {error}")
+        raise FabError(f"invalid manifest JSON in {path}: {error}") from error
 
     if not isinstance(data, dict):
         raise FabError(f"manifest {path} must be an object")
@@ -69,9 +69,7 @@ def load_manifest(path: Path) -> Manifest:
             if kind not in LAYOUT_KEY.values():
                 raise FabError(f"manifest {path}: unknown layout kind {kind!r}")
             if not isinstance(rel, str):
-                raise FabError(
-                    f"manifest {path}: layouts.{scope}.{kind} must be a string"
-                )
+                raise FabError(f"manifest {path}: layouts.{scope}.{kind} must be a string")
             normalized[scope][kind] = rel
 
     return Manifest(

@@ -33,12 +33,11 @@ BYTES_PER_TOKEN = 4
 
 # Function words only. A tuning change here is a decision: it moves every
 # score, so make it deliberately, not as drift.
-STOPWORDS = frozenset(
-    """a an and are as at be been but by can could do does did for from had has
+_STOPWORD_TEXT = """a an and are as at be been but by can could do does did for from had has
     have how if in into is it its may might must of on or our so than that the
     their them then there these they this those to use used uses using via was
-    we were what when where which will with would you your""".split()
-)
+    we were what when where which will with would you your"""
+STOPWORDS = frozenset(_STOPWORD_TEXT.split())
 
 
 class Skill:
@@ -121,20 +120,14 @@ def _frontmatter_keys(text: str) -> dict[str, str]:
         if rest[:1] in {"|", ">"}:
             # Block scalar: consume the indented lines that follow.
             block: list[str] = []
-            while index < len(lines) and (
-                not lines[index].strip() or lines[index][:1] in " \t"
-            ):
+            while index < len(lines) and (not lines[index].strip() or lines[index][:1] in " \t"):
                 block.append(lines[index])
                 index += 1
             rest = _block_scalar(rest, block)
         elif rest and index < len(lines) and lines[index][:1] in " \t":
             # Plain scalar wrapped over several lines: YAML folds them with spaces.
             parts = [rest]
-            while (
-                index < len(lines)
-                and lines[index][:1] in " \t"
-                and lines[index].strip()
-            ):
+            while index < len(lines) and lines[index][:1] in " \t" and lines[index].strip():
                 parts.append(lines[index].strip())
                 index += 1
             rest = " ".join(parts)
@@ -145,9 +138,7 @@ def _frontmatter_keys(text: str) -> dict[str, str]:
                 child = re.match(r"^[ \t]+([A-Za-z_][\w-]*):[ \t]*(.*)$", lines[index])
                 index += 1
                 if child:
-                    keys[f"{key}/{child.group(1)}"] = _strip_quotes(
-                        child.group(2).strip()
-                    )
+                    keys[f"{key}/{child.group(1)}"] = _strip_quotes(child.group(2).strip())
             continue
 
         keys[key] = _strip_quotes(rest)
@@ -192,9 +183,7 @@ def discover(root: Path) -> list[Skill]:
             fields.get("disable-model-invocation", "").lower() == "true"
             or fields.get("opencode/autoinvoke", "").lower() == "false"
         )
-        skills.append(
-            Skill(name, fields.get("description", ""), path, root, hidden=hidden)
-        )
+        skills.append(Skill(name, fields.get("description", ""), path, root, hidden=hidden))
     return skills
 
 
@@ -313,9 +302,7 @@ def advertised_lines(skills: list[Skill], advertised: list[str]) -> list[str]:
     return lines
 
 
-def problem_lines(
-    skills: list[Skill], threshold: float, advertised: list[str]
-) -> list[str]:
+def problem_lines(skills: list[Skill], threshold: float, advertised: list[str]) -> list[str]:
     """One line per problem, classed and deterministically ordered."""
     lines = [
         f"collision: {first.name} / {second.name} ({score:.2f})"
@@ -328,8 +315,7 @@ def problem_lines(
     for skill in sorted(skills, key=lambda skill: skill.name):
         for path in skill.shadowed:
             lines.append(
-                f"shadowed: {skill.name} at {display(path)} "
-                f"(winner {display(skill.path)})"
+                f"shadowed: {skill.name} at {display(path)} (winner {display(skill.path)})"
             )
     lines += advertised_lines(skills, advertised)
     return lines
@@ -345,7 +331,8 @@ def render(skills: list[Skill], roots: list[Path], threshold: float) -> str:
         f"Scanned: {scanned}.",
         "",
         "**Load** = approximate tokens to load the full `SKILL.md` when invoked (bytes / 4).",
-        "**Catalogue** = approximate tokens of the always-on `<name>: <description>` entry (bytes / 4).",
+        "**Catalogue** = approximate tokens of the always-on "
+        "`<name>: <description>` entry (bytes / 4).",
         "",
         "| # | Skill | Source | Load (tok) | Catalogue (tok) | Shadowed |",
         "|---:|---|---|---:|---:|---|",
@@ -401,15 +388,13 @@ def render(skills: list[Skill], roots: list[Path], threshold: float) -> str:
             "|---|---|---|",
         ]
         for phrase, first, second in named:
-            lines.append(
-                f"| {cell(phrase)} | {cell(first.name)} | {cell(second.name)} |"
-            )
+            lines.append(f"| {cell(phrase)} | {cell(first.name)} | {cell(second.name)} |")
         lines.append("")
     return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "Audit skills").splitlines()[0])
     parser.add_argument(
         "--root",
         action="append",
