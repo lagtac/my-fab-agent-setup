@@ -17,16 +17,6 @@ a skill's defaults.
 - **R5 verify the premise first.** run the reported command or a minimal reproducer once before reading source or theorising; if it passes, errors differently, or cannot run, report that discrepancy and stop.
 - **R6 Re-anchor.** After a compaction or a long run, restate the request and
   its done-check in one line before continuing.
-- **R7 Capture at the event.** A correction, or a moment you catch yourself, is
-  one line in `~/.config/opencode/rules-journal.md` (create it if missing), in the
-  format `date scope rule|new | what happened | session | proposed rule`.
-  Read-only agents put that line in the reply, prefixed `journal:`.
-- **R8 Propose, never edit.** Rule changes arrive as at most three lines, each
-  naming the failure it prevents, during a review or when asked — never
-  mid-task. This covers project `AGENTS.md` too.
-- **R9 Earn the line.** A rule stays only while it changes behaviour and names a
-  failure it prevented; dead rules get deleted. Keep this section under 50 lines
-  and 15 rules.
 - **R10 Use the project's checks.** Before claiming done, run the project's
   formatter on the code you changed and its checks. Use the harness's LSP
   diagnostics and definitions, when available, rather than guessing a symbol.
