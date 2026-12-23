@@ -34,7 +34,7 @@ A new global configuration under `src/` plus project template, verification prot
 - External agent orchestration frameworks.
 - Autonomous background development agents.
 - Separate long-term agent memory engines.
-- Automated self-improvement loops.
+- Automated self-improvement without a human-set threshold or a human-started run.
 - Parallel implementer subagents.
 - Complex multi-agent hierarchies.
 - Two skills owning the same activity within one project.
