@@ -75,6 +75,20 @@ The hook runs `make lint` only; typecheck and test belong to CI. A global
 repo's `.githooks/pre-commit` when present, so policy hooks and the tooling hook
 stay separate owners.
 
+## Record the check contract in AGENTS.md
+
+The skill runs once; later sessions need the rule in the project's agent
+instructions (`AGENTS.md`, or `CLAUDE.md` for Claude Code). Ensure they carry
+the check-layer section: `make format` before committing, `make check` before
+done. Take the wording from `rules/tooling/check-layer.md` when reachable via
+`fab.toml`'s `modules_prefix` — match the module, don't paraphrase.
+
+If the project composes instructions via fab, ensure
+`rules/tooling/check-layer.md` is listed in `fab.toml` and that the project's
+normal compose flow has regenerated the instruction file; don't invoke fab from
+the skill. Otherwise append the section to the existing instruction file,
+leaving its content intact and skipping if the section is already present.
+
 ## The nix boundary
 
 Shared shape for nix + Python and nix + TypeScript:
