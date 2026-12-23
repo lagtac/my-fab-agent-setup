@@ -112,6 +112,13 @@ def build_plan(
                     raise FabError(f"missing module: {source}")
             content = render_rules(sources).encode("utf-8")
             add(PlanItem(harness, scope, "rules", "copy", output_root / rel, None, content))
+        else:
+            # Empty rules still reconcile the instruction file so the region is
+            # stripped (content=None marks the strip path, distinct from a
+            # file-granular stale removal).
+            rel = layout_path(manifest, scope, "rules")
+            if rel is not None:
+                add(PlanItem(harness, scope, "rules", "copy", output_root / rel, None, None))
 
         for kind in ("agents", "commands", "skills"):
             entries = composed[kind]
@@ -306,12 +313,18 @@ def reconcile(
 ) -> None:
     # Phase 1: validate every conflict before mutating anything.
     for item in items:
+        if item.kind == "rules" and item.content is None:
+            _check_empty_rules(item, state, force)
+            continue
         _check_overwritable(item, state, force)
     for key in removals:
         _check_removable(key, state, force)
 
     # Phase 2: mutate.
     for item in items:
+        if item.kind == "rules" and item.content is None:
+            _strip_empty_rules(item, state)
+            continue
         install_item(item)
         record = {
             "target": str(item.output),
@@ -369,3 +382,49 @@ def _check_removable(key: str, state: dict, force: bool) -> None:
     if current_fingerprint(target, record["mode"]) == record["fingerprint"]:
         return
     raise FabError(f"refusing to remove modified target: {target}", exit_code=1)
+
+
+def _check_empty_rules(item: PlanItem, state: dict, force: bool) -> None:
+    """Validate an empty-rules target before mutating anything.
+
+    A region-owned target strips its region unconditionally, so only its
+    well-formedness is checked. A legacy whole-file target keeps the stale
+    whole-file removal, which refuses a modified file without ``--force``.
+    """
+    record = state["records"].get(str(item.output))
+    if record is None:
+        return
+    if record.get("region"):
+        path = Path(record["target"])
+        if path.is_file():
+            extract_region(path.read_text(encoding="utf-8"), path=path)
+        return
+    _check_removable(str(item.output), state, force)
+
+
+def _strip_empty_rules(item: PlanItem, state: dict) -> None:
+    """Remove the rules region, keeping prose; delete the file when none remains.
+
+    A legacy (non-region) whole-file target is removed in full. Either way the
+    state record is dropped, so a later run with rules restored appends fresh.
+    """
+    key = str(item.output)
+    record = state["records"].get(key)
+    if record is None:
+        return
+    if not record.get("region"):
+        state["records"].pop(key)
+        remove_target(Path(record["target"]))
+        return
+    path = Path(record["target"])
+    if not path.is_file():
+        state["records"].pop(key)
+        return
+    text = path.read_text(encoding="utf-8")
+    before, _body, after = extract_region(text, path=path)
+    remaining = before + after
+    state["records"].pop(key)
+    if remaining.strip() == "":
+        remove_target(path)
+    else:
+        path.write_text(remaining, encoding="utf-8")

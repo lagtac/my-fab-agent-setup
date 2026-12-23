@@ -822,6 +822,104 @@ class RulesRegionTest(unittest.TestCase):
             self.assertEqual((w.project / "AGENTS.md").read_text(), malformed)
 
 
+class EmptyRulesTest(unittest.TestCase):
+    def test_empty_rules_strips_region_keeps_prose(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            target = w.project / "AGENTS.md"
+            prose_before = "# Intro\n\nHand-written orientation.\n\n"
+            prose_after = "\n# Footer\n\nMore prose.\n"
+            target.write_text(prose_before + target.read_text() + prose_after)
+
+            w.profile(fab_toml(lists={"rules": []}, config={"modules_prefix": "modules"}))
+            result = w.run("--harness", "opencode", "copy")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(target.is_file())
+            self.assertEqual(target.read_text(), prose_before + prose_after)
+
+    def test_empty_rules_removes_region_only_file(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            target = w.project / "AGENTS.md"
+            self.assertTrue(target.is_file())
+
+            w.profile(fab_toml(lists={"rules": []}, config={"modules_prefix": "modules"}))
+            result = w.run("--harness", "opencode", "copy")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse(target.exists())
+
+    def test_empty_rules_then_restore_reappends_region(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            target = w.project / "AGENTS.md"
+            prose = "# Intro\n\nHand-written orientation.\n\n"
+            target.write_text(prose + target.read_text())
+
+            w.profile(fab_toml(lists={"rules": []}, config={"modules_prefix": "modules"}))
+            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            self.assertEqual(target.read_text(), prose)
+
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/plan.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            result = w.run("--harness", "opencode", "copy")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            text = target.read_text()
+            self.assertTrue(text.startswith(prose))
+            self.assertIn("# Plan", text)
+            self.assertNotIn("# Identity", text)
+            self.assertEqual(text.count(REGION_START), 1)
+
+    def test_empty_rules_removes_legacy_whole_file(self) -> None:
+        with WorkTree() as w:
+            target = w.project / "AGENTS.md"
+            legacy = f"{MARKER}\n\n# Identity\n\nIdentity body.\n"
+            write(target, legacy)
+            state = {
+                "records": {
+                    str(target): {
+                        "target": str(target),
+                        "scope": "project",
+                        "harness": "opencode",
+                        "mode": "copy",
+                        "source": None,
+                        "fingerprint": "digest:"
+                        + hashlib.sha256(legacy.encode("utf-8")).hexdigest(),
+                    }
+                }
+            }
+            write(
+                w.state_home / "fab" / "state.json",
+                json.dumps(state, indent=2, sort_keys=True) + "\n",
+            )
+
+            w.profile(fab_toml(lists={"rules": []}, config={"modules_prefix": "modules"}))
+            result = w.run("--harness", "opencode", "copy")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse(target.exists())
+
+
 class CliSurfaceTest(unittest.TestCase):
     def test_options_accepted_before_and_after_subcommand(self) -> None:
         with WorkTree() as w:
