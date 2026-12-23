@@ -1,6 +1,10 @@
 # Canonical global fab config. Symlink or copy to ~/.config/fab/fab.conf.toml.
 
-rules = ["rules/core/improvement.md", "rules/engineering/engineering.md"]
+rules = [
+  "rules/core/improvement.md",
+  "rules/engineering/engineering.md",
+  "rules/tooling/check-layer.md",
+]
 
 [config]
 modules_prefix = "~/workspace/projects/my-fab-agent-setup/src/modules"
