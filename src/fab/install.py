@@ -47,15 +47,18 @@ def wrap_region(body: str) -> str:
     return REGION_START + "\n" + body + REGION_END + "\n"
 
 
-def extract_region(
-    text: str, path: str | Path | None = None
-) -> tuple[str, str, str]:
+def _has_region(text: str) -> bool:
+    """Return True when ``text`` contains a region marker (region or malformed)."""
+    return REGION_START in text or REGION_END in text
+
+
+def extract_region(text: str, path: str | Path) -> tuple[str, str, str]:
     """Return ``(before, body, after)`` for the rules region in ``text``.
 
     ``before`` is the text before the start marker, ``body`` the text between
     the two marker lines, and ``after`` the text after the end marker. A text
     with no markers at all is not an error (``(text, "", "")``); a lone or
-    out-of-order marker is malformed and names ``path`` when given.
+    out-of-order marker is malformed and names ``path``.
     """
     lines = text.splitlines(keepends=True)
     start = next(
@@ -67,8 +70,7 @@ def extract_region(
     if start is None and end is None:
         return (text, "", "")
     if start is None or end is None or end < start:
-        where = f" in {path}" if path is not None else ""
-        raise FabError(f"malformed rules region{where}", exit_code=2)
+        raise FabError(f"malformed rules region in {path}", exit_code=2)
     before = "".join(lines[:start])
     body = "".join(lines[start + 1 : end])
     after = "".join(lines[end + 1 :])
@@ -114,8 +116,8 @@ def build_plan(
             add(PlanItem(harness, scope, "rules", "copy", output_root / rel, None, content))
         else:
             # Empty rules still reconcile the instruction file so the region is
-            # stripped (content=None marks the strip path, distinct from a
-            # file-granular stale removal).
+            # stripped. content=None marks the strip path, distinct from a
+            # file-granular stale removal.
             rel = layout_path(manifest, scope, "rules")
             if rel is not None:
                 add(PlanItem(harness, scope, "rules", "copy", output_root / rel, None, None))
@@ -227,7 +229,7 @@ def region_fingerprint(output: Path) -> str | None:
     if not output.is_file():
         return None
     text = output.read_text(encoding="utf-8")
-    if REGION_START not in text and REGION_END not in text:
+    if not _has_region(text):
         return None
     _before, body, _after = extract_region(text, path=output)
     return "digest:" + digest_bytes(body.encode("utf-8"))
@@ -268,14 +270,14 @@ def _install_region(item: PlanItem) -> None:
         path.write_text(wrap_region(body), encoding="utf-8")
         return
     text = path.read_text(encoding="utf-8")
-    before, _old, after = extract_region(text, path=path)
-    if before == text:
+    if not _has_region(text):
         # No markers: adopt the file by appending the region at the end.
         if text and not text.endswith("\n"):
             text += "\n"
         path.write_text(text + wrap_region(body), encoding="utf-8")
-    else:
-        path.write_text(before + wrap_region(body) + after, encoding="utf-8")
+        return
+    before, _old, after = extract_region(text, path=path)
+    path.write_text(before + wrap_region(body) + after, encoding="utf-8")
 
 
 def _is_under(target: Path, root: Path) -> bool:
@@ -348,18 +350,19 @@ def _check_overwritable(item: PlanItem, state: dict, force: bool) -> None:
 
     if item.kind == "rules":
         # Validate the region structure up front (an input error), before any
-        # mutation and even under --force: a malformed region cannot be
-        # rewritten. ``current`` is None for a missing or unmarked file.
+        # mutation and even under --force: a malformed region is never
+        # silently rewritten. ``current`` is None for a missing or unmarked
+        # file, and is the digest of the region body otherwise.
         current = region_fingerprint(item.output)
         if force:
             return
-        if record is None:
-            # Adopt an unmarked instruction file by appending the region; the
-            # append is non-destructive, so it never needs a refusal.
+        if current is None:
+            # Missing or unmarked file: a fresh install or an adopt-by-append.
+            # The append is non-destructive, so it never needs a refusal.
             return
-        if current == record["fingerprint"]:
-            return
-        raise FabError(f"refusing to overwrite modified target: {item.output}", exit_code=1)
+        if record is not None and current != record["fingerprint"]:
+            raise FabError(f"refusing to overwrite modified target: {item.output}", exit_code=1)
+        return
 
     if force:
         return
