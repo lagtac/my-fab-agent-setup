@@ -14,8 +14,7 @@ a skill's defaults.
   work is done. If the project declares none, say so.
 - **R4 Smallest diff.** Change what the request asks for; report adjacent
   problems instead of fixing them.
-- **R5 Disagree with evidence first.** When the premise is wrong, say so before
-  doing the work.
+- **R5 verify the premise first.** run the reported command or a minimal reproducer once before reading source or theorising; if it passes, errors differently, or cannot run, report that discrepancy
 - **R6 Re-anchor.** After a compaction or a long run, restate the request and
   its done-check in one line before continuing.
 - **R7 Capture at the event.** A correction, or a moment you catch yourself, is
