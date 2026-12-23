@@ -20,7 +20,7 @@ class Directive:
     """One rule directive: its location, id, and body text."""
 
     path: Path
-    id: str
+    rule_id: str
     name: str
     start: int
     end: int
@@ -47,7 +47,7 @@ def parse_directives(path: Path, text: str) -> list[Directive]:
         directives.append(
             Directive(
                 path=path,
-                id="R" + match.group(1),
+                rule_id="R" + match.group(1),
                 name=match.group(2),
                 start=start,
                 end=end,
@@ -67,7 +67,7 @@ def resolve(root: Path, id_: str) -> Directive:
     for path in sorted(root.rglob("*.md")):
         text = path.read_text(encoding="utf-8")
         for directive in parse_directives(path, text):
-            if directive.id == id_:
+            if directive.rule_id == id_:
                 matches.append(directive)
     if not matches:
         raise BenchError(f"no rule with id '{id_}' found under {root}")
@@ -102,14 +102,22 @@ def write_variants(output: Path, variants: dict[str, str]) -> None:
         (output / name).write_text(content, encoding="utf-8")
 
 
+_BYTES_PER_TOKEN = 4  # approximate token size, matching the skills audit's bytes/4.
+
+
 def verdict(candidate: int, baseline: int, directive: Directive) -> str:
-    """Compute the keep/drop verdict from the two check exit codes."""
+    """Compute the keep/drop verdict from the two check exit codes.
+
+    The verdict uses only the two check exit codes plus the rule's
+    auto-derived token cost; rework, threshold, and trial count are measured
+    by the loop elsewhere and are not scored by this bench.
+    """
     if candidate == 0 and baseline != 0:
         return "keep"
-    if candidate == baseline:
-        cost = len(directive.block.encode("utf-8")) // 4
-        return f"drop: no measurable effect (token cost {cost})"
-    return "drop: candidate failed where baseline passed"
+    if candidate != 0 and baseline == 0:
+        return "drop: candidate failed where baseline passed"
+    cost = len(directive.block.encode("utf-8")) // _BYTES_PER_TOKEN
+    return f"drop: no measurable effect (token cost {cost})"
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:

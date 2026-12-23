@@ -128,6 +128,16 @@ class VerdictTest(BenchTest):
         self.assertIn("drop", result.stdout)
         self.assertIn("candidate failed where baseline passed", result.stdout)
 
+    def test_drop_when_both_fail_but_differ_reports_no_measurable_effect(self) -> None:
+        work, root = self.make_tree()
+        result = self.invoke(
+            work, root, "verdict", "R1", "--candidate-exit", "1", "--baseline-exit", "2"
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("drop", result.stdout)
+        self.assertIn("no measurable effect", result.stdout)
+        self.assertNotIn("candidate failed where baseline passed", result.stdout)
+
     def test_drop_reports_token_cost_as_bytes_over_four(self) -> None:
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
