@@ -38,6 +38,8 @@ def render_rules(sources: list[Path]) -> str:
             raise FabError(f"missing module: {source}")
         except (OSError, UnicodeDecodeError) as error:
             raise FabError(f"cannot read module {source}: {error}")
+        if REGION_START in text or REGION_END in text:
+            raise FabError(f"rules module contains reserved region marker: {source}")
         bodies.append(text.strip("\r\n"))
     return GENERATED_MARKER + "\n\n" + "\n\n".join(bodies) + "\n"
 
@@ -61,15 +63,15 @@ def extract_region(text: str, path: str | Path) -> tuple[str, str, str]:
     out-of-order marker is malformed and names ``path``.
     """
     lines = text.splitlines(keepends=True)
-    start = next(
-        (i for i, line in enumerate(lines) if line.strip() == REGION_START), None
-    )
-    end = next(
-        (i for i, line in enumerate(lines) if line.strip() == REGION_END), None
-    )
-    if start is None and end is None:
+    starts = [i for i, line in enumerate(lines) if line.strip() == REGION_START]
+    ends = [i for i, line in enumerate(lines) if line.strip() == REGION_END]
+    if not starts and not ends:
         return (text, "", "")
-    if start is None or end is None or end < start:
+    if len(starts) != 1 or len(ends) != 1:
+        raise FabError(f"malformed rules region in {path}", exit_code=2)
+    start = starts[0]
+    end = ends[0]
+    if end < start:
         raise FabError(f"malformed rules region in {path}", exit_code=2)
     before = "".join(lines[:start])
     body = "".join(lines[start + 1 : end])

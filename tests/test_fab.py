@@ -821,6 +821,41 @@ class RulesRegionTest(unittest.TestCase):
             self.assertIn("AGENTS.md", result.stderr)
             self.assertEqual((w.project / "AGENTS.md").read_text(), malformed)
 
+    def test_module_with_region_marker_is_input_error(self) -> None:
+        with WorkTree() as w:
+            write(
+                w.modules / "rules" / "core" / "identity.md",
+                f"# Identity\n\n{REGION_START}\nIdentity body.\n",
+            )
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            result = w.run("--harness", "opencode", "copy")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("identity.md", result.stderr)
+            self.assertFalse((w.project / "AGENTS.md").exists())
+
+    def test_duplicate_markers_are_input_error(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            corrupt = (
+                f"{REGION_START}\n# Old\n{REGION_END}\n"
+                f"{REGION_START}\n# Old again\n{REGION_END}\n"
+            )
+            write(w.project / "AGENTS.md", corrupt)
+            result = w.run("--harness", "opencode", "copy")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("AGENTS.md", result.stderr)
+            self.assertEqual((w.project / "AGENTS.md").read_text(), corrupt)
+
     def test_deleting_markers_reappends_region(self) -> None:
         with WorkTree() as w:
             w.profile(
