@@ -597,7 +597,7 @@ class ReconcileTest(unittest.TestCase):
             self.assertIn("Identity body.", text)
             self.assertNotIn("Edited inside.", text)
 
-    def test_unowned_target_is_refused(self) -> None:
+    def test_unmarked_instruction_file_is_appended(self) -> None:
         with WorkTree() as w:
             w.profile(
                 fab_toml(
@@ -605,10 +605,29 @@ class ReconcileTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            write(w.project / "AGENTS.md", "precious\n")
+            prose = "# Intro\n\nHand-written orientation."
+            write(w.project / "AGENTS.md", prose)
+            result = w.run("--harness", "opencode", "copy")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            text = (w.project / "AGENTS.md").read_text()
+            self.assertTrue(text.startswith(prose))
+            self.assertIn(f"\n{REGION_START}\n", text)
+            self.assertIn(REGION_END, text)
+            self.assertIn("# Identity", text)
+
+    def test_unowned_non_rule_target_is_refused(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"agents": ["agents/reviewer.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            agent = w.project / ".opencode" / "agents" / "reviewer.md"
+            write(agent, "precious\n")
             result = w.run("--harness", "opencode", "copy")
             self.assertEqual(result.returncode, 1, result.stderr)
-            self.assertEqual((w.project / "AGENTS.md").read_text(), "precious\n")
+            self.assertEqual(agent.read_text(), "precious\n")
 
     def test_mode_switch_replaces_target(self) -> None:
         with WorkTree() as w:
@@ -753,6 +772,54 @@ class RulesRegionTest(unittest.TestCase):
                 record["fingerprint"],
                 "digest:" + hashlib.sha256(body.encode("utf-8")).hexdigest(),
             )
+
+    def test_append_is_idempotent(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            write(w.project / "AGENTS.md", "# Intro\n\nHand-written orientation.\n")
+            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            target = w.project / "AGENTS.md"
+            before = target.read_bytes()
+
+            result = w.run("--harness", "opencode", "copy")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(target.read_bytes(), before)
+            self.assertEqual(target.read_text().count(REGION_START), 1)
+
+    def test_lone_start_marker_is_input_error(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            malformed = f"# Intro\n\n{REGION_START}\n# Identity\n"
+            write(w.project / "AGENTS.md", malformed)
+            result = w.run("--harness", "opencode", "copy")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("AGENTS.md", result.stderr)
+            self.assertEqual((w.project / "AGENTS.md").read_text(), malformed)
+
+    def test_out_of_order_markers_are_input_error(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            malformed = f"{REGION_END}\n{REGION_START}\n# Identity\n"
+            write(w.project / "AGENTS.md", malformed)
+            result = w.run("--harness", "opencode", "copy")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("AGENTS.md", result.stderr)
+            self.assertEqual((w.project / "AGENTS.md").read_text(), malformed)
 
 
 class CliSurfaceTest(unittest.TestCase):
