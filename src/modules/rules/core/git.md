@@ -1,8 +1,8 @@
 # Git
 
-- Use Conventional Commits: `type(scope): sentence`.
-- Keep one logical change per commit.
-- Read the staged diff before each commit.
-- Use a branch and pull request for larger changes. Small fixes may go to main.
-- Never create a git commit unless the user or a skill explicitly asks for one. Leave changes uncommitted so the diff stays clean and reviewable as the user's review state.
-- Prefer `git merge` over `git squash`, unless the user explicitly asks for squash.
+- **R37 Use Conventional Commits.** Use Conventional Commits: `type(scope): sentence`.
+- **R38 One logical change per commit.** Keep one logical change per commit.
+- **R39 Read the staged diff before committing.** Read the staged diff before each commit.
+- **R40 Use a branch and pull request for larger changes.** Use a branch and pull request for larger changes. Small fixes may go to main.
+- **R41 Never commit unless asked.** Never create a git commit unless the user or a skill explicitly asks for one. Leave changes uncommitted so the diff stays clean and reviewable as the user's review state.
+- **R42 Prefer git merge over squash.** Prefer `git merge` over `git squash`, unless the user explicitly asks for squash.
