@@ -7,3 +7,6 @@ rules = [
   "rules/core/plan.md",
   "rules/core/git.md",
 ]
+
+[config]
+modules_prefix = "~/workspace/projects/my-fab-agent-setup/src/modules"

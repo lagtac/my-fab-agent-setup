@@ -1,0 +1,4 @@
+# Engineering global profile: identity plus the engineering rule set.
+rules = [
+  "rules/engineering/simplicity.md",
+]

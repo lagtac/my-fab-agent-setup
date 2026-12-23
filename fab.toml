@@ -2,15 +2,14 @@
 # repo, composed into the harness layout.
 #
 # Run from the repo root in project scope (after installing the CLI):
-#   fab --harness opencode copy
+#   fab --harness opencode install
 
-rules = [
-  "rules/engineering/engineering.md",
-  "rules/contexts/coding.md",
-  "rules/languages/py.md",
+rules = ["rules/languages/py.md"]
+
+skills = [
+	"skills/my-dev-env/",
+	"skills/my-project-memory"
 ]
-
-skills = ["skills/my-dev-env/"]
 
 [config]
 # Relative to this file, so the profile is portable across clone locations.

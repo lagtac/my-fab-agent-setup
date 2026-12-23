@@ -1,7 +1,4 @@
 {
-    "$schema": "https://opencode.ai/config.json",
-    "instructions": [
-        "~/workspace/projects/my-fab-agent-setup/src/modules/rules/contexts/writing.md",
-        "~/workspace/projects/my-fab-agent-setup/src/modules/rules/contexts/coding.md"
-    ]
+	"$schema": "https://opencode.ai/config.json",
+	"instructions": []
 }

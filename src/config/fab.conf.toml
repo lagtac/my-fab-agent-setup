@@ -1,7 +1,7 @@
 # Canonical global fab config. Symlink or copy to ~/.config/fab/fab.conf.toml.
 
-profiles = [
-  "~/workspace/projects/my-fab-agent-setup/src/profiles/global/default.toml",
+rules = [
+  "rules/engineering/engineering.md",
 ]
 
 [config]

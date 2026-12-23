@@ -1,6 +1,7 @@
 # Engineering global profile: identity plus the engineering rule set.
 rules = [
-  "rules/core/identity.md",
   "rules/engineering/engineering.md",
-  "rules/engineering/simplicity.md",
 ]
+
+[config]
+modules_prefix = "~/workspace/projects/my-fab-agent-setup/src/modules"
