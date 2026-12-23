@@ -76,10 +76,14 @@ _Avoid_: driver, plugin
 ## Rules
 
 **Rule**:
-A prose directive the agent follows, stored in `src/modules/rules/` and selected
-by a profile. It states what to do; a permission or a script enforces it
-(ADR-0005). Not a skill (a procedure) or a permission (a control).
+One prose directive the agent follows. It states what to do; a permission or a
+script enforces it (ADR-0005). Not a skill (a procedure) or a permission (a
+control).
 _Avoid_: instruction, prompt
+
+**Rule module**:
+The file that groups **rule**s; the composition unit selected by a **profile**.
+_Avoid_: rule, ruleset, instruction file
 
 **Instruction**:
 A rule as the harness renders it into the composed instruction file — `AGENTS.md`
@@ -96,3 +100,8 @@ _Avoid_: default rule, universal rule
 An opt-in rule module for one kind of work — coding, research, writing, or a
 language. Selected per project. Not the LLM context window.
 _Avoid_: profile, layer
+
+**Promotion**:
+The act of making a candidate **rule** permanent or dropping it after the
+evidence threshold clears.
+_Avoid_: adoption, graduation, approval
