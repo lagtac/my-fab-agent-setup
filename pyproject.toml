@@ -11,6 +11,7 @@ dependencies = []
 
 [project.scripts]
 fab = "fab.cli:main"
+rule-bench = "rulebench.cli:main"
 
 [dependency-groups]
 dev = ["ruff", "debugpy"]
