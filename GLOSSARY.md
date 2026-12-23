@@ -86,6 +86,12 @@ A rule as the harness renders it into the composed instruction file — `AGENTS.
 for OpenCode, `CLAUDE.md` for Claude Code.
 _Avoid_: rule (when you mean the installed file)
 
+**Rules region**:
+The fab-owned, marker-delimited block inside the instruction file, bounded by
+`<!-- fab:rules:start -->` and `<!-- fab:rules:end -->`. fab regenerates only
+this block; everything outside it is hand-authored and preserved.
+_Avoid_: section (a heading-delimited block a skill owns)
+
 **Global rule**:
 A rule that loads in every session, independent of the project. It lives in
 `rules/core/`. Not the same as global *scope* (the harness-global install target

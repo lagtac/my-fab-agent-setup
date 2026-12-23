@@ -18,5 +18,6 @@ For a project install, run `fab --harness opencode copy` from that project's
 directory.
 
 The harness reloads the composed instruction file (`AGENTS.md` or `CLAUDE.md`)
-in place. Verify nothing regressed by running the unit tests and the skills
-audit (see `getting-started.md`).
+in place. fab owns only the rules region of that file, so prose you add outside
+the markers survives the next install. Verify nothing regressed by running the
+unit tests and the skills audit (see `getting-started.md`).
