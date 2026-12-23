@@ -24,7 +24,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         description="Compose and install agent artifacts into harness layouts.",
     )
     parser.add_argument(
-        "--config", metavar="FILE", help="bypass discovery; use this fab file as base"
+        "--config",
+        metavar="FILE",
+        help="bypass discovery; use this fab file as the base config layer",
     )
     parser.add_argument(
         "--output",
@@ -54,7 +56,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         "profile",
         nargs="?",
         metavar="PROFILE",
-        help="positional profile layered on top of config",
+        help="profile layered on top of the resolved config (overrides keys it defines)",
     )
     return parser.parse_args(argv)
 

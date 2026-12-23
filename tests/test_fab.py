@@ -306,6 +306,47 @@ class DiscoveryTest(unittest.TestCase):
             self.assertIn("# Plan", text)
             self.assertNotIn("# Identity", text)
 
+    def test_profile_overlays_explicit_config_and_inherits_omitted_keys(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/contexts/coding.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            cfg = w.root / "explicit.toml"
+            write(
+                cfg,
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": str(w.modules)},
+                ),
+            )
+            overlay = w.root / "overlay.toml"
+            write(overlay, fab_toml(lists={"rules": ["rules/core/plan.md"]}))
+            result = w.run(
+                "--config", str(cfg), "--harness", "opencode", "copy", str(overlay)
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            text = (w.project / "AGENTS.md").read_text()
+            self.assertIn("# Plan", text)
+            self.assertNotIn("# Identity", text)
+            self.assertNotIn("# Coding", text)
+
+    def test_positional_profile_alone_supplies_modules_prefix(self) -> None:
+        with WorkTree() as w:
+            profile = w.root / "standalone.toml"
+            write(
+                profile,
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": str(w.modules)},
+                ),
+            )
+            result = w.run("--harness", "opencode", "copy", str(profile))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("# Identity", (w.project / "AGENTS.md").read_text())
+
 
 class CompositionTest(unittest.TestCase):
     def test_profile_references_compose_in_order_then_append(self) -> None:

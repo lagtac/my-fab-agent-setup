@@ -12,7 +12,37 @@ file schema is in `schema.md`.
 
 - Global config: `~/.config/fab/fab.conf.toml` (or `fab.conf.json`).
 - Project config: `./fab.toml` in the project directory.
-- A positional `PROFILE` layers on top of the config.
+
+Fab files stack as layers. Normally the discovered global config and project
+config merge into the base, with the project config overriding keys it defines.
+`--config FILE` bypasses discovery and uses `FILE` as the base instead. A
+positional `PROFILE` layers on top of whichever base was resolved — including
+one chosen with `--config`.
+
+| Invocation | Effective layers |
+| --- | --- |
+| `fab … copy` | discovered global config → discovered project config |
+| `fab --config FILE … copy` | `FILE` only, as the base |
+| `fab … copy PROFILE` | discovered global config → discovered project config → `PROFILE` |
+| `fab --config FILE … copy PROFILE` | `FILE` → `PROFILE` |
+
+Merge is override-by-key: a list present in a later layer replaces the earlier
+list, `assets` entries merge per harness, and absent keys inherit from the
+earlier layer. A `PROFILE` that sets `rules` therefore replaces inherited
+`rules`; list every rule you want, or reference profiles from its `profiles`
+list.
+
+```sh
+# Discovered global + project config
+fab --harness opencode copy
+
+# Explicit base only; ignores discovered configs
+fab --config ./fab.conf.toml --harness opencode copy
+
+# Resolved base plus a one-off overlay
+fab --harness opencode copy \
+    ~/workspace/projects/my-fab-agent-setup/src/profiles/contexts/coding.toml
+```
 
 The canonical config lives at `src/config/fab.conf.toml`; it supplies
 `modules_prefix` and selects the default global profile. Symlink or copy it to

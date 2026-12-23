@@ -54,7 +54,7 @@ everything else.
 flowchart LR
     fab["fab CLI<br/>src/fab/"]
 
-    config["config<br/>fab.conf.toml · fab.toml · --config"]
+    config["config<br/>fab.conf.toml · fab.toml · --config · PROFILE"]
     profiles["profiles<br/>src/profiles/{global,contexts,examples}/"]
     modules["modules<br/>src/modules/<br/>rules · agents · commands · skills"]
     manifests["harness manifests<br/>src/modules/_harnesses/{harness}/fab.json"]
@@ -84,7 +84,7 @@ manifest maps a kind to its install layout.
 
 ```mermaid
 flowchart TB
-    cfg["config layers<br/>fab.conf.toml · fab.toml · --config"]
+    cfg["config layers<br/>fab.conf.toml · fab.toml · --config · PROFILE"]
     merge["merge"]
     doc["FabDoc (effective)"]
     compose["compose<br/>resolve profile refs, dedupe"]
@@ -107,9 +107,11 @@ flowchart TB
     reconcile --> save
 ```
 
-The left-to-right spine is pure transformation: config layers are merged into
-an effective `FabDoc`, `compose` resolves profile references recursively into
-ordered per-kind lists, and `build_plan` folds those lists and the harness
+The left-to-right spine is pure transformation: config layers — discovered
+global and project files, an explicit `--config` base, and an optional
+positional `PROFILE` overlay — are merged into an effective `FabDoc`, `compose`
+resolves profile references recursively into ordered per-kind lists, and
+`build_plan` folds those lists and the harness
 manifests into concrete `PlanItem`s. The bottom path is the reconciliation
 loop: `load_state` + `stale_removals` compute what to delete, `reconcile`
 validates every conflict before mutating anything, then links/copies into the

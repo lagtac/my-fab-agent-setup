@@ -93,10 +93,21 @@ installed; entries for other harnesses are ignored.
 ## Layering and merging
 
 Fab files stack as layers. With `--config FILE`, that file is the base layer
-and discovery is bypassed; otherwise the discovered global config and project
-config layer first, and a positional `PROFILE` layers on top. Merge is
-override-by-key: a list present in a later layer replaces the earlier list,
-`assets` entries merge per harness, and absent keys inherit.
+and discovery is bypassed; a positional `PROFILE` layers on top of it. Without
+`--config`, the discovered global config and project config form the base
+first, and a positional `PROFILE` layers on top of them.
+
+| Invocation | Effective layers |
+| --- | --- |
+| no `--config`, no `PROFILE` | discovered global config → discovered project config |
+| `--config FILE` | `FILE` only, as the base |
+| `--config FILE PROFILE` | `FILE` → `PROFILE` |
+| `PROFILE` | discovered global config → discovered project config → `PROFILE` |
+
+Merge is override-by-key: a list present in a later layer replaces the earlier
+list, `assets` entries merge per harness, and absent keys inherit. A `PROFILE`
+that omits `modules_prefix` (or any other key) inherits it from the resolved
+base.
 
 ## Formats
 

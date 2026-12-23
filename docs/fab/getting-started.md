@@ -116,6 +116,32 @@ fab --harness opencode copy
 `modules_prefix` is inherited from the canonical global config set up in step 3,
 so the `rules` paths resolve against it.
 
+To use one explicit fab file instead of discovery, pass `--config FILE`; it
+becomes the base and ignores `~/.config/fab/fab.conf.toml` and the project
+`fab.toml`:
+
+```sh
+fab --config ~/workspace/projects/my-fab-agent-setup/src/config/fab.conf.toml \
+    --scope global --harness opencode copy
+```
+
+A positional `PROFILE` layers on top of the resolved base (including one chosen
+with `--config`). Keys the profile defines override the base, and keys it omits
+inherit:
+
+```sh
+# One-off overlay on the discovered/project config
+fab --harness opencode copy \
+    ~/workspace/projects/my-fab-agent-setup/src/profiles/contexts/coding.toml
+
+# Overlay on an explicit base
+fab --config ./fab.conf.toml --harness opencode copy \
+    ~/workspace/projects/my-fab-agent-setup/src/profiles/contexts/coding.toml
+```
+
+A profile that sets `rules` replaces inherited `rules`; include every module
+you want, or use a `profiles` reference to compose multiple sets.
+
 Referencing whole profiles with `profiles` is a secondary shortcut — handy when
 you want to reuse a ready-made set without listing each module. To keep the
 default universal rules and add the coding context in one go:
