@@ -821,6 +821,103 @@ class RulesRegionTest(unittest.TestCase):
             self.assertIn("AGENTS.md", result.stderr)
             self.assertEqual((w.project / "AGENTS.md").read_text(), malformed)
 
+    def test_deleting_markers_reappends_region(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            target = w.project / "AGENTS.md"
+            kept = [
+                line
+                for line in target.read_text().splitlines(keepends=True)
+                if line.strip() not in (REGION_START, REGION_END)
+            ]
+            target.write_text("".join(kept), encoding="utf-8")
+            self.assertNotIn(REGION_START, target.read_text())
+
+            result = w.run("--harness", "opencode", "copy")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            text = target.read_text()
+            self.assertEqual(text.count(REGION_START), 1)
+            self.assertEqual(text.count(REGION_END), 1)
+            self.assertIn("# Identity", text)
+            self.assertIn("Identity body.", text)
+
+    def test_legacy_whole_file_is_adopted(self) -> None:
+        with WorkTree() as w:
+            target = w.project / "AGENTS.md"
+            old = f"{MARKER}\n\n# Identity\n\nIdentity body.\n"
+            write(target, old)
+            state = {
+                "records": {
+                    str(target): {
+                        "target": str(target),
+                        "scope": "project",
+                        "harness": "opencode",
+                        "mode": "copy",
+                        "source": None,
+                        "fingerprint": "digest:"
+                        + hashlib.sha256(old.encode("utf-8")).hexdigest(),
+                    }
+                }
+            }
+            write(
+                w.state_home / "fab" / "state.json",
+                json.dumps(state, indent=2, sort_keys=True) + "\n",
+            )
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            result = w.run("--harness", "opencode", "copy")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            text = target.read_text()
+            self.assertIn(REGION_START, text)
+            self.assertIn(REGION_END, text)
+            self.assertIn("# Identity", text)
+
+    def test_output_destination_adopts_unmarked_file(self) -> None:
+        with WorkTree() as w:
+            out = w.root / "out"
+            prose = "# Intro\n\nHand-written orientation.\n"
+            write(out / "AGENTS.md", prose)
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            result = w.run("--harness", "opencode", "--output", str(out), "copy")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            text = (out / "AGENTS.md").read_text()
+            self.assertTrue(text.startswith(prose))
+            self.assertIn(REGION_START, text)
+            self.assertIn("# Identity", text)
+
+    def test_global_scope_region_is_idempotent(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            self.assertEqual(
+                w.run("--harness", "opencode", "--scope", "global", "copy").returncode, 0
+            )
+            target = w.home / ".config" / "opencode" / "AGENTS.md"
+            before = target.read_bytes()
+
+            result = w.run("--harness", "opencode", "--scope", "global", "copy")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(target.read_bytes(), before)
+
 
 class EmptyRulesTest(unittest.TestCase):
     def test_empty_rules_strips_region_keeps_prose(self) -> None:
