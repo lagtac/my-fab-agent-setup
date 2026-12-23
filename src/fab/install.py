@@ -47,13 +47,15 @@ def wrap_region(body: str) -> str:
     return REGION_START + "\n" + body + REGION_END + "\n"
 
 
-def extract_region(text: str) -> tuple[str, str, str]:
+def extract_region(
+    text: str, path: str | Path | None = None
+) -> tuple[str, str, str]:
     """Return ``(before, body, after)`` for the rules region in ``text``.
 
     ``before`` is the text before the start marker, ``body`` the text between
     the two marker lines, and ``after`` the text after the end marker. A text
     with no markers at all is not an error (``(text, "", "")``); a lone or
-    out-of-order marker is malformed.
+    out-of-order marker is malformed and names ``path`` when given.
     """
     lines = text.splitlines(keepends=True)
     start = next(
@@ -65,7 +67,8 @@ def extract_region(text: str) -> tuple[str, str, str]:
     if start is None and end is None:
         return (text, "", "")
     if start is None or end is None or end < start:
-        raise FabError("malformed rules region", exit_code=2)
+        where = f" in {path}" if path is not None else ""
+        raise FabError(f"malformed rules region{where}", exit_code=2)
     before = "".join(lines[:start])
     body = "".join(lines[start + 1 : end])
     after = "".join(lines[end + 1 :])
@@ -219,7 +222,7 @@ def region_fingerprint(output: Path) -> str | None:
     text = output.read_text(encoding="utf-8")
     if REGION_START not in text and REGION_END not in text:
         return None
-    _before, body, _after = extract_region(text)
+    _before, body, _after = extract_region(text, path=output)
     return "digest:" + digest_bytes(body.encode("utf-8"))
 
 
@@ -251,15 +254,21 @@ def install_item(item: PlanItem) -> None:
 
 
 def _install_region(item: PlanItem) -> None:
-    """Write a rules region, replacing only the region body of an existing file."""
+    """Write a rules region, replacing an existing region or appending to prose."""
     body = item.content.decode("utf-8")
     path = item.output
     if not path.exists():
         path.write_text(wrap_region(body), encoding="utf-8")
         return
     text = path.read_text(encoding="utf-8")
-    before, _old, after = extract_region(text)
-    path.write_text(before + wrap_region(body) + after, encoding="utf-8")
+    before, _old, after = extract_region(text, path=path)
+    if before == text:
+        # No markers: adopt the file by appending the region at the end.
+        if text and not text.endswith("\n"):
+            text += "\n"
+        path.write_text(text + wrap_region(body), encoding="utf-8")
+    else:
+        path.write_text(before + wrap_region(body) + after, encoding="utf-8")
 
 
 def _is_under(target: Path, root: Path) -> bool:
@@ -321,21 +330,32 @@ def reconcile(
 
 
 def _check_overwritable(item: PlanItem, state: dict, force: bool) -> None:
-    if force:
-        return
     key = str(item.output)
     record = state["records"].get(key)
+
+    if item.kind == "rules":
+        # Validate the region structure up front (an input error), before any
+        # mutation and even under --force: a malformed region cannot be
+        # rewritten. ``current`` is None for a missing or unmarked file.
+        current = region_fingerprint(item.output)
+        if force:
+            return
+        if record is None:
+            # Adopt an unmarked instruction file by appending the region; the
+            # append is non-destructive, so it never needs a refusal.
+            return
+        if current == record["fingerprint"]:
+            return
+        raise FabError(f"refusing to overwrite modified target: {item.output}", exit_code=1)
+
+    if force:
+        return
     if record is not None:
-        if item.kind == "rules":
-            current = region_fingerprint(item.output)
-        else:
-            current = current_fingerprint(item.output, record["mode"])
+        current = current_fingerprint(item.output, record["mode"])
         if current == record["fingerprint"]:
             return
         raise FabError(f"refusing to overwrite modified target: {item.output}", exit_code=1)
     if os.path.lexists(item.output):
-        # TODO(ticket 02): adopt an unmarked instruction file by appending the
-        # region instead of refusing (the append is non-destructive).
         raise FabError(f"refusing to overwrite unowned target: {item.output}", exit_code=1)
 
 
