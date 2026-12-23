@@ -79,8 +79,10 @@ fab --scope global --harness claude copy
   up live.
 
 The default profile selects only rules, so the above installs the composed
-instruction file (`AGENTS.md` / `CLAUDE.md`). Add `agents`, `commands`,
-`skills`, or `[assets]` to a profile to install those kinds too.
+instruction file (`AGENTS.md` / `CLAUDE.md`). fab owns only the rules region of
+that file, so hand-authored notes you add outside it survive each run. Add
+`agents`, `commands`, `skills`, or `[assets]` to a profile to install those
+kinds too.
 
 ## 5. Install into a project
 
