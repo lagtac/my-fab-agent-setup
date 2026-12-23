@@ -40,11 +40,11 @@ targets, remove stale ones, and refuse to overwrite files you modified unless
 `--force` is given. Exit codes: `0` success, `2` input or usage error, `1` write
 conflict.
 
-For the instruction file, fab owns only the rules region: edits to prose outside
-the region are preserved on rerun, while edits inside it are refused unless
-`--force`. Deleting the markers by hand re-appends the region on the next run.
-To remove fab's rules, set `rules = []` in the profile and run fab; it strips
-the region and removes the whole file only when no prose remains.
+For the instruction file, fab owns only the rules region. Edits to prose outside
+the region survive a rerun. Edits inside it are refused unless `--force`.
+Deleting the markers by hand re-appends the region on the next run. Set
+`rules = []` in the profile to remove fab's rules. fab then strips the region
+and removes the whole file only when no prose remains.
 
 ## Fresh machine
 
