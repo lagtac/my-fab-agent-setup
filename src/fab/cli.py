@@ -45,13 +45,18 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         help="overwrite or remove modified or unowned targets",
     )
     parser.add_argument(
+        "--link",
+        action="store_true",
+        help="symlink non-rule artifacts instead of copying them",
+    )
+    parser.add_argument(
         "--harness",
         action="append",
         dest="harnesses",
         metavar="HARNESS",
         help="target harness (repeatable)",
     )
-    parser.add_argument("command", choices=["link", "copy"], help="install mode")
+    parser.add_argument("command", choices=["install"], help="install command")
     parser.add_argument(
         "profile",
         nargs="?",
@@ -133,6 +138,7 @@ def execute(args: argparse.Namespace) -> int:
 
     output_roots = {harness: output_root for harness in args.harnesses}
 
+    mode = "link" if args.link else "copy"
     items = build_plan(
         composed,
         effective.assets,
@@ -141,7 +147,7 @@ def execute(args: argparse.Namespace) -> int:
         args.harnesses,
         args.scope,
         output_root,
-        args.command,
+        mode,
     )
 
     state = load_state()

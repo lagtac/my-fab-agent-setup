@@ -34,9 +34,9 @@ into harness layouts.
 - `nix flake check` — validate the flake and packaging (no Python tests; those
   run under uv).
 - `uv run python -m unittest discover -s tests -v` — run the unit tests.
-- `fab --scope global --harness opencode copy` — compose and install the global
+- `fab --scope global --harness opencode install` — compose and install the global
   config.
-- `nix run .#fab -- --scope global --harness opencode copy` — run the packaged
+- `nix run .#fab -- --scope global --harness opencode install` — run the packaged
   `fab` CLI.
 - `uv run python scripts/skills_audit.py --check --root src/modules/skills` —
   check the skill corpus.

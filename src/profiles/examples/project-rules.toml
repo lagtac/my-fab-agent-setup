@@ -6,7 +6,7 @@
 # config in ~/.config/fab/).
 #
 # Run from the project directory:
-#   fab --harness opencode copy
+#   fab --harness opencode install
 
 rules = [
   "rules/core/identity.md",

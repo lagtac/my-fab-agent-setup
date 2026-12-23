@@ -3,8 +3,8 @@
 `fab` composes a selection of agent artifacts — rules, agents, commands,
 skills, and harness assets — from fab files into the layouts OpenCode and
 Claude Code expect, in one command. It merges config layers, resolves profile
-references, and installs (`link` or `copy`) into the chosen harnesses,
-reconciling against recorded install state.
+references, and installs (copy by default, `--link` for non-rule artifacts) into
+the chosen harnesses, reconciling against recorded install state.
 
 Read in order:
 

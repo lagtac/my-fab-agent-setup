@@ -166,7 +166,7 @@ class RulesInstallTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             expected = (
                 f"{REGION_START}\n"
@@ -180,7 +180,7 @@ class RulesInstallTest(unittest.TestCase):
     def test_no_rules_emits_no_instruction_file(self) -> None:
         with WorkTree() as w:
             w.profile(fab_toml(config={"modules_prefix": "modules"}))
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse((w.project / "AGENTS.md").exists())
 
@@ -192,7 +192,7 @@ class RulesInstallTest(unittest.TestCase):
                     config={"modules_prefix": str(w.modules)},
                 )
             )
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("# Identity", (w.project / "AGENTS.md").read_text())
 
@@ -201,27 +201,27 @@ class SchemaTest(unittest.TestCase):
     def test_profile_wrapper_is_rejected(self) -> None:
         with WorkTree() as w:
             w.profile('[profile.global.default]\nrules = ["rules/core/identity.md"]\n')
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertIn("profile", result.stderr)
 
     def test_unknown_key_is_rejected(self) -> None:
         with WorkTree() as w:
             w.profile('wat = ["x"]\n[config]\nmodules_prefix = "modules"\n')
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertIn("unknown key", result.stderr)
 
     def test_missing_modules_prefix_is_an_error(self) -> None:
         with WorkTree() as w:
             w.profile(fab_toml(lists={"rules": ["rules/core/identity.md"]}))
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertIn("modules_prefix", result.stderr)
 
     def test_no_config_no_profile_is_an_error(self) -> None:
         with WorkTree() as w:
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 2, result.stderr)
 
 
@@ -235,7 +235,7 @@ class DiscoveryTest(unittest.TestCase):
                     config={"modules_prefix": str(w.modules)},
                 ),
             )
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("# Identity", (w.project / "AGENTS.md").read_text())
 
@@ -254,7 +254,7 @@ class DiscoveryTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             text = (w.project / "AGENTS.md").read_text()
             self.assertIn("# Plan", text)
@@ -264,7 +264,7 @@ class DiscoveryTest(unittest.TestCase):
         with WorkTree() as w:
             write(w.home / ".config" / "fab" / "fab.conf.toml", fab_toml(config={"modules_prefix": "modules"}))
             write(w.home / ".config" / "fab" / "fab.conf.json", '{"config": {"modules_prefix": "x"}}\n')
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertIn("ambiguous", result.stderr)
 
@@ -284,7 +284,7 @@ class DiscoveryTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            result = w.run("--config", str(cfg), "--harness", "opencode", "copy")
+            result = w.run("--config", str(cfg), "--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             text = (w.project / "AGENTS.md").read_text()
             self.assertIn("# Identity", text)
@@ -300,7 +300,7 @@ class DiscoveryTest(unittest.TestCase):
             )
             overlay = w.root / "overlay.toml"
             write(overlay, fab_toml(lists={"rules": ["rules/core/plan.md"]}))
-            result = w.run("--harness", "opencode", "copy", str(overlay))
+            result = w.run("--harness", "opencode", "install", str(overlay))
             self.assertEqual(result.returncode, 0, result.stderr)
             text = (w.project / "AGENTS.md").read_text()
             self.assertIn("# Plan", text)
@@ -325,7 +325,7 @@ class DiscoveryTest(unittest.TestCase):
             overlay = w.root / "overlay.toml"
             write(overlay, fab_toml(lists={"rules": ["rules/core/plan.md"]}))
             result = w.run(
-                "--config", str(cfg), "--harness", "opencode", "copy", str(overlay)
+                "--config", str(cfg), "--harness", "opencode", "install", str(overlay)
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             text = (w.project / "AGENTS.md").read_text()
@@ -343,7 +343,7 @@ class DiscoveryTest(unittest.TestCase):
                     config={"modules_prefix": str(w.modules)},
                 ),
             )
-            result = w.run("--harness", "opencode", "copy", str(profile))
+            result = w.run("--harness", "opencode", "install", str(profile))
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("# Identity", (w.project / "AGENTS.md").read_text())
 
@@ -359,7 +359,7 @@ class CompositionTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             text = (w.project / "AGENTS.md").read_text()
             self.assertLess(text.index("# Identity"), text.index("# Plan"))
@@ -371,7 +371,7 @@ class CompositionTest(unittest.TestCase):
             write(a, fab_toml(lists={"profiles": [str(b)]}))
             write(b, fab_toml(lists={"profiles": [str(a)]}))
             w.profile(fab_toml(lists={"profiles": [str(a)]}, config={"modules_prefix": "modules"}))
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertIn("cycle", result.stderr)
 
@@ -388,7 +388,7 @@ class CompositionTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(
                 (w.project / "AGENTS.md").read_text().count("# Identity"), 1
@@ -404,7 +404,7 @@ class CompositionTest(unittest.TestCase):
                 ),
             )
             w.profile(fab_toml(lists={"rules": []}, config={"modules_prefix": "modules"}))
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse((w.project / "AGENTS.md").exists())
 
@@ -418,7 +418,7 @@ class CompositionTest(unittest.TestCase):
                      "rules": ["rules/core/identity.md"]}
                 ),
             )
-            result = w.run("--config", str(cfg), "--harness", "opencode", "copy")
+            result = w.run("--config", str(cfg), "--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("# Identity", (w.project / "AGENTS.md").read_text())
 
@@ -438,7 +438,7 @@ class KindsTest(unittest.TestCase):
                     assets={"opencode": ["opencode.json"]},
                 )
             )
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue((w.project / "AGENTS.md").is_file())
             self.assertTrue((w.project / ".opencode" / "agents" / "reviewer.md").is_file())
@@ -458,7 +458,7 @@ class KindsTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            result = w.run("--harness", "opencode", "link")
+            result = w.run("--harness", "opencode", "install", "--link")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse((w.project / "AGENTS.md").is_symlink())
             agent = w.project / ".opencode" / "agents" / "reviewer.md"
@@ -475,14 +475,14 @@ class KindsTest(unittest.TestCase):
             }
             write(w.modules / "_harnesses" / "opencode" / "fab.json", json.dumps(manifest))
             w.profile(fab_toml(lists={"skills": ["skills/alpha/"]}, config={"modules_prefix": "modules"}))
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertIn("skills", result.stderr)
 
     def test_missing_module_is_an_error(self) -> None:
         with WorkTree() as w:
             w.profile(fab_toml(lists={"rules": ["rules/core/nope.md"]}, config={"modules_prefix": "modules"}))
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertFalse((w.project / "AGENTS.md").exists())
 
@@ -491,7 +491,7 @@ class KindsTest(unittest.TestCase):
             w.profile(
                 fab_toml(config={"modules_prefix": "modules"}, assets={"opencode": ["nope.json"]})
             )
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 2, result.stderr)
 
 
@@ -504,14 +504,16 @@ class ScopeTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            result = w.run("--harness", "opencode", "--scope", "global", "copy")
+            result = w.run("--harness", "opencode", "--scope", "global", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue((w.home / ".config" / "opencode" / "AGENTS.md").is_file())
 
     def test_global_scope_rejects_multiple_harnesses(self) -> None:
         with WorkTree() as w:
             w.profile(fab_toml(config={"modules_prefix": "modules"}))
-            result = w.run("--harness", "opencode", "--harness", "claude", "--scope", "global", "copy")
+            result = w.run(
+                "--harness", "opencode", "--harness", "claude", "--scope", "global", "install"
+            )
             self.assertEqual(result.returncode, 2, result.stderr)
 
     def test_project_scope_supports_multiple_harnesses(self) -> None:
@@ -522,7 +524,7 @@ class ScopeTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            result = w.run("--harness", "opencode", "--harness", "claude", "copy")
+            result = w.run("--harness", "opencode", "--harness", "claude", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue((w.project / "AGENTS.md").is_file())
             self.assertTrue((w.project / "CLAUDE.md").is_file())
@@ -540,7 +542,7 @@ class ScopeTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            result = w.run("--harness", "opencode", "--output", str(out), "copy")
+            result = w.run("--harness", "opencode", "--output", str(out), "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue((out / "AGENTS.md").is_file())
             self.assertFalse((w.project / "AGENTS.md").exists())
@@ -548,7 +550,7 @@ class ScopeTest(unittest.TestCase):
     def test_unknown_harness_is_an_error(self) -> None:
         with WorkTree() as w:
             w.profile(fab_toml(config={"modules_prefix": "modules"}))
-            result = w.run("--harness", "vim", "copy")
+            result = w.run("--harness", "vim", "install")
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertIn("unknown harness", result.stderr)
 
@@ -562,13 +564,13 @@ class ReconcileTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            first = w.run("--harness", "opencode", "copy")
+            first = w.run("--harness", "opencode", "install")
             before = {
                 p.relative_to(w.project): p.read_bytes()
                 for p in w.project.rglob("*")
                 if p.is_file()
             }
-            second = w.run("--harness", "opencode", "copy")
+            second = w.run("--harness", "opencode", "install")
             after = {
                 p.relative_to(w.project): p.read_bytes()
                 for p in w.project.rglob("*")
@@ -586,7 +588,7 @@ class ReconcileTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            self.assertEqual(w.run("--harness", "opencode", "install").returncode, 0)
             self.assertTrue((w.project / ".opencode" / "skills" / "beta").exists())
 
             w.profile(
@@ -595,7 +597,7 @@ class ReconcileTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse((w.project / ".opencode" / "skills" / "beta").exists())
             self.assertTrue((w.project / ".opencode" / "skills" / "alpha").exists())
@@ -608,12 +610,12 @@ class ReconcileTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            self.assertEqual(w.run("--harness", "opencode", "install").returncode, 0)
             target = w.project / "AGENTS.md"
             edited = target.read_text().replace("Identity body.", "Changed by hand.")
             target.write_text(edited)
 
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 1, result.stderr)
             self.assertEqual(target.read_text(), edited)
 
@@ -625,13 +627,13 @@ class ReconcileTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            self.assertEqual(w.run("--harness", "opencode", "install").returncode, 0)
             target = w.project / "AGENTS.md"
             prose = "# Intro\n\nHand-written orientation.\n\n"
             target.write_text(
                 prose + target.read_text().replace("Identity body.", "Edited inside.\n")
             )
-            result = w.run("--harness", "opencode", "copy", "--force")
+            result = w.run("--harness", "opencode", "install", "--force")
             self.assertEqual(result.returncode, 0, result.stderr)
             text = target.read_text()
             self.assertTrue(text.startswith(prose))
@@ -648,7 +650,7 @@ class ReconcileTest(unittest.TestCase):
             )
             prose = "# Intro\n\nHand-written orientation."
             write(w.project / "AGENTS.md", prose)
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             text = (w.project / "AGENTS.md").read_text()
             self.assertTrue(text.startswith(prose))
@@ -666,7 +668,7 @@ class ReconcileTest(unittest.TestCase):
             )
             agent = w.project / ".opencode" / "agents" / "reviewer.md"
             write(agent, "precious\n")
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 1, result.stderr)
             self.assertEqual(agent.read_text(), "precious\n")
 
@@ -678,10 +680,10 @@ class ReconcileTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            self.assertEqual(w.run("--harness", "opencode", "install").returncode, 0)
             agent = w.project / ".opencode" / "agents" / "reviewer.md"
             self.assertFalse(agent.is_symlink())
-            result = w.run("--harness", "opencode", "link")
+            result = w.run("--harness", "opencode", "install", "--link")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue(agent.is_symlink())
 
@@ -693,7 +695,7 @@ class ReconcileTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertIn("collision", result.stderr)
             self.assertFalse((w.project / ".opencode" / "agents" / "reviewer.md").exists())
@@ -708,7 +710,7 @@ class RulesRegionTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            self.assertEqual(w.run("--harness", "opencode", "install").returncode, 0)
             target = w.project / "AGENTS.md"
             prose_before = "# Intro\n\nHand-written orientation.\n\n"
             prose_after = "\n# Footer\n\nMore prose.\n"
@@ -720,7 +722,7 @@ class RulesRegionTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             text = target.read_text()
             self.assertTrue(text.startswith(prose_before))
@@ -736,11 +738,11 @@ class RulesRegionTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            self.assertEqual(w.run("--harness", "opencode", "install").returncode, 0)
             target = w.project / "AGENTS.md"
             target.write_text("# My intro\n\n" + target.read_text())
 
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue(target.read_text().startswith("# My intro\n\n"))
 
@@ -752,11 +754,11 @@ class RulesRegionTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            self.assertEqual(w.run("--harness", "opencode", "install").returncode, 0)
             target = w.project / "AGENTS.md"
             before = target.read_bytes()
 
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(target.read_bytes(), before)
             self.assertEqual(target.read_text().count(REGION_START), 1)
@@ -769,7 +771,7 @@ class RulesRegionTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            result = w.run("--harness", "opencode", "link")
+            result = w.run("--harness", "opencode", "install", "--link")
             self.assertEqual(result.returncode, 0, result.stderr)
             target = w.project / "AGENTS.md"
             self.assertTrue(target.is_file())
@@ -784,7 +786,7 @@ class RulesRegionTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            result = w.run("--harness", "opencode", "--harness", "claude", "copy")
+            result = w.run("--harness", "opencode", "--harness", "claude", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             agents = (w.project / "AGENTS.md").read_text()
             claude = (w.project / "CLAUDE.md").read_text()
@@ -800,7 +802,7 @@ class RulesRegionTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            self.assertEqual(w.run("--harness", "opencode", "install").returncode, 0)
             target = w.project / "AGENTS.md"
             text = target.read_text()
             start = text.index(REGION_START) + len(REGION_START) + 1
@@ -823,11 +825,11 @@ class RulesRegionTest(unittest.TestCase):
                 )
             )
             write(w.project / "AGENTS.md", "# Intro\n\nHand-written orientation.\n")
-            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            self.assertEqual(w.run("--harness", "opencode", "install").returncode, 0)
             target = w.project / "AGENTS.md"
             before = target.read_bytes()
 
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(target.read_bytes(), before)
             self.assertEqual(target.read_text().count(REGION_START), 1)
@@ -842,7 +844,7 @@ class RulesRegionTest(unittest.TestCase):
             )
             malformed = f"# Intro\n\n{REGION_START}\n# Identity\n"
             write(w.project / "AGENTS.md", malformed)
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertIn("AGENTS.md", result.stderr)
             self.assertEqual((w.project / "AGENTS.md").read_text(), malformed)
@@ -857,7 +859,7 @@ class RulesRegionTest(unittest.TestCase):
             )
             malformed = f"{REGION_END}\n{REGION_START}\n# Identity\n"
             write(w.project / "AGENTS.md", malformed)
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertIn("AGENTS.md", result.stderr)
             self.assertEqual((w.project / "AGENTS.md").read_text(), malformed)
@@ -874,7 +876,7 @@ class RulesRegionTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertIn("identity.md", result.stderr)
             self.assertFalse((w.project / "AGENTS.md").exists())
@@ -892,7 +894,7 @@ class RulesRegionTest(unittest.TestCase):
                 f"{REGION_START}\n# Old again\n{REGION_END}\n"
             )
             write(w.project / "AGENTS.md", corrupt)
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertIn("AGENTS.md", result.stderr)
             self.assertEqual((w.project / "AGENTS.md").read_text(), corrupt)
@@ -905,7 +907,7 @@ class RulesRegionTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            self.assertEqual(w.run("--harness", "opencode", "install").returncode, 0)
             target = w.project / "AGENTS.md"
             kept = [
                 line
@@ -915,7 +917,7 @@ class RulesRegionTest(unittest.TestCase):
             target.write_text("".join(kept), encoding="utf-8")
             self.assertNotIn(REGION_START, target.read_text())
 
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             text = target.read_text()
             self.assertEqual(text.count(REGION_START), 1)
@@ -951,7 +953,7 @@ class RulesRegionTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             text = target.read_text()
             self.assertIn(REGION_START, text)
@@ -969,7 +971,7 @@ class RulesRegionTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            result = w.run("--harness", "opencode", "--output", str(out), "copy")
+            result = w.run("--harness", "opencode", "--output", str(out), "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             text = (out / "AGENTS.md").read_text()
             self.assertTrue(text.startswith(prose))
@@ -985,12 +987,12 @@ class RulesRegionTest(unittest.TestCase):
                 )
             )
             self.assertEqual(
-                w.run("--harness", "opencode", "--scope", "global", "copy").returncode, 0
+                w.run("--harness", "opencode", "--scope", "global", "install").returncode, 0
             )
             target = w.home / ".config" / "opencode" / "AGENTS.md"
             before = target.read_bytes()
 
-            result = w.run("--harness", "opencode", "--scope", "global", "copy")
+            result = w.run("--harness", "opencode", "--scope", "global", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(target.read_bytes(), before)
 
@@ -1004,14 +1006,14 @@ class EmptyRulesTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            self.assertEqual(w.run("--harness", "opencode", "install").returncode, 0)
             target = w.project / "AGENTS.md"
             prose_before = "# Intro\n\nHand-written orientation.\n\n"
             prose_after = "\n# Footer\n\nMore prose.\n"
             target.write_text(prose_before + target.read_text() + prose_after)
 
             w.profile(fab_toml(lists={"rules": []}, config={"modules_prefix": "modules"}))
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue(target.is_file())
             self.assertEqual(target.read_text(), prose_before + prose_after)
@@ -1024,12 +1026,12 @@ class EmptyRulesTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            self.assertEqual(w.run("--harness", "opencode", "install").returncode, 0)
             target = w.project / "AGENTS.md"
             self.assertTrue(target.is_file())
 
             w.profile(fab_toml(lists={"rules": []}, config={"modules_prefix": "modules"}))
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse(target.exists())
 
@@ -1041,13 +1043,13 @@ class EmptyRulesTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            self.assertEqual(w.run("--harness", "opencode", "install").returncode, 0)
             target = w.project / "AGENTS.md"
             prose = "# Intro\n\nHand-written orientation.\n\n"
             target.write_text(prose + target.read_text())
 
             w.profile(fab_toml(lists={"rules": []}, config={"modules_prefix": "modules"}))
-            self.assertEqual(w.run("--harness", "opencode", "copy").returncode, 0)
+            self.assertEqual(w.run("--harness", "opencode", "install").returncode, 0)
             self.assertEqual(target.read_text(), prose)
 
             w.profile(
@@ -1056,7 +1058,7 @@ class EmptyRulesTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             text = target.read_text()
             self.assertTrue(text.startswith(prose))
@@ -1088,7 +1090,7 @@ class EmptyRulesTest(unittest.TestCase):
             )
 
             w.profile(fab_toml(lists={"rules": []}, config={"modules_prefix": "modules"}))
-            result = w.run("--harness", "opencode", "copy")
+            result = w.run("--harness", "opencode", "install")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse(target.exists())
 
@@ -1102,8 +1104,8 @@ class CliSurfaceTest(unittest.TestCase):
                     config={"modules_prefix": "modules"},
                 )
             )
-            before = w.run("--harness", "opencode", "copy")
-            after = w.run("copy", "--harness", "opencode")
+            before = w.run("--harness", "opencode", "install")
+            after = w.run("install", "--harness", "opencode")
             self.assertEqual(before.returncode, 0, before.stderr)
             self.assertEqual(after.returncode, 0, after.stderr)
 

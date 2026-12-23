@@ -66,7 +66,7 @@ flowchart LR
     fab -->|"read via modules_prefix"| modules
     fab -->|"load_manifest"| manifests
     fab -->|"read / write"| state
-    fab -->|"link / copy"| output
+    fab -->|"install (copy / --link)"| output
 
     config -->|"profiles"| profiles
     config -->|"modules_prefix"| modules
@@ -95,7 +95,7 @@ flowchart TB
     state["state.json"]
     load["load_state"]
     stale["stale_removals"]
-    reconcile["reconcile<br/>validate + link/copy"]
+    reconcile["reconcile<br/>validate + install"]
     output["output layout<br/>AGENTS.md · .opencode/… · CLAUDE.md · .claude/…"]
     save["save_state"]
 

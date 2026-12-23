@@ -14,7 +14,8 @@ OpenCode and Claude Code expect.
   that select modules by path.
 - `src/fab/` is the `fab` CLI (stdlib-only Python, ≥ 3.11). It merges config
   layers, resolves profile references, composes rules into one instruction file
-  per harness, and installs (`link` or `copy`) the selected artifacts into the
+  per harness, and installs (copy by default, `--link` for non-rule artifacts)
+  the selected artifacts into the
   chosen harnesses, reconciling against recorded install state.
 - `src/config/fab.conf.toml` is the canonical global config, symlinkable to
   `~/.config/fab/`.

@@ -46,7 +46,7 @@ profiles = [
 Then install from the project directory:
 
 ```sh
-fab --harness opencode copy
+fab --harness opencode install
 ```
 
 `rules` and `profiles` in a later layer replace any earlier list of the same

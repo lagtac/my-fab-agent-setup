@@ -69,14 +69,19 @@ global` targets one harness per run, because each harness has a different
 global root:
 
 ```sh
-fab --scope global --harness opencode copy
-fab --scope global --harness claude copy
+fab --config ~/.config/fab/fab.conf.toml --scope global --harness opencode install
+fab --config ~/.config/fab/fab.conf.toml --scope global --harness claude install
 ```
 
-- `copy` writes real files into the harness layout.
-- `link` symlinks non-rule artifacts to their module sources and writes the
-  composed instruction file as a regular file, so edits to source modules show
-  up live.
+`--scope global` changes only the destination and layout, not config discovery.
+Inside this repo, plain `fab --scope global ...` would also layer the repo's
+`fab.toml`; `--config` pins the global config as the base, or run from outside
+any project.
+
+- By default, `install` writes real files into the harness layout.
+- `--link` symlinks non-rule artifacts (agents, commands, skills, assets) to
+  their module sources, so edits to source modules show up live. Rules are
+  always composed and written as a regular instruction file.
 
 The default profile selects only rules, so the above installs the composed
 instruction file (`AGENTS.md` / `CLAUDE.md`). fab owns only the rules region of
@@ -110,7 +115,7 @@ Then install:
 
 ```sh
 cd /path/to/project
-fab --harness opencode copy
+fab --harness opencode install
 ```
 
 `modules_prefix` is inherited from the canonical global config set up in step 3,
@@ -122,7 +127,7 @@ becomes the base and ignores `~/.config/fab/fab.conf.toml` and the project
 
 ```sh
 fab --config ~/workspace/projects/my-fab-agent-setup/src/config/fab.conf.toml \
-    --scope global --harness opencode copy
+    --scope global --harness opencode install
 ```
 
 A positional `PROFILE` layers on top of the resolved base (including one chosen
@@ -131,11 +136,11 @@ inherit:
 
 ```sh
 # One-off overlay on the discovered/project config
-fab --harness opencode copy \
+fab --harness opencode install \
     ~/workspace/projects/my-fab-agent-setup/src/profiles/contexts/coding.toml
 
 # Overlay on an explicit base
-fab --config ./fab.conf.toml --harness opencode copy \
+fab --config ./fab.conf.toml --harness opencode install \
     ~/workspace/projects/my-fab-agent-setup/src/profiles/contexts/coding.toml
 ```
 

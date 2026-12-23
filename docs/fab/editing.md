@@ -8,13 +8,15 @@ modules you want under `rules`, then agents, commands, and skills under their
 own keys. The default global profile lists `rules/core/identity.md` and every
 universal rule module in order. The full profile schema is in `schema.md`.
 
-After editing a module or profile, reinstall. For a global install:
+After editing a module or profile, reinstall. For a global install, pin the
+global config so a project `fab.toml` in the current directory does not layer
+into it:
 
 ```sh
-fab --scope global --harness opencode copy
+fab --config ~/.config/fab/fab.conf.toml --scope global --harness opencode install
 ```
 
-For a project install, run `fab --harness opencode copy` from that project's
+For a project install, run `fab --harness opencode install` from that project's
 directory.
 
 The harness reloads the composed instruction file (`AGENTS.md` or `CLAUDE.md`)

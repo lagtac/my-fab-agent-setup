@@ -21,10 +21,10 @@ one chosen with `--config`.
 
 | Invocation | Effective layers |
 | --- | --- |
-| `fab … copy` | discovered global config → discovered project config |
-| `fab --config FILE … copy` | `FILE` only, as the base |
-| `fab … copy PROFILE` | discovered global config → discovered project config → `PROFILE` |
-| `fab --config FILE … copy PROFILE` | `FILE` → `PROFILE` |
+| `fab … install` | discovered global config → discovered project config |
+| `fab --config FILE … install` | `FILE` only, as the base |
+| `fab … install PROFILE` | discovered global config → discovered project config → `PROFILE` |
+| `fab --config FILE … install PROFILE` | `FILE` → `PROFILE` |
 
 Merge is override-by-key: a list present in a later layer replaces the earlier
 list, `assets` entries merge per harness, and absent keys inherit from the
@@ -34,13 +34,13 @@ list.
 
 ```sh
 # Discovered global + project config
-fab --harness opencode copy
+fab --harness opencode install
 
 # Explicit base only; ignores discovered configs
-fab --config ./fab.conf.toml --harness opencode copy
+fab --config ./fab.conf.toml --harness opencode install
 
 # Resolved base plus a one-off overlay
-fab --harness opencode copy \
+fab --harness opencode install \
     ~/workspace/projects/my-fab-agent-setup/src/profiles/contexts/coding.toml
 ```
 
@@ -50,9 +50,10 @@ The canonical config lives at `src/config/fab.conf.toml`; it supplies
 
 ## Install modes
 
-- `fab --harness opencode copy` writes real files into the destination layout.
-- `fab --harness opencode link` symlinks non-rule artifacts to their module
-  sources and writes the composed instruction file as a regular file.
+`fab install` writes real files (copy) into the destination layout by default.
+`--link` symlinks non-rule artifacts (agents, commands, skills, assets) to their
+module sources. Rules are always composed and copied into the instruction
+file's rules region, whether `--link` is given or not.
 
 The composed instruction file is co-owned: fab writes its rules into a
 marker-delimited **rules region** and preserves everything outside it. A fresh
@@ -62,6 +63,9 @@ replaced, or the region appended when the markers are absent.
 Scope is explicit: `--scope project` (default) installs into the project
 (`--output .`), `--scope global` installs into the harness global root and is
 limited to one harness per run. Project scope accepts multiple `--harness`.
+Scope changes only the destination and harness layout, not config discovery:
+running inside a project still layers that project's `fab.toml` into a global
+install unless `--config` pins the base or you run outside the project.
 
 ## Reconciling
 
@@ -82,6 +86,6 @@ and removes the whole file only when no prose remains.
 2. `cd ~/workspace/projects/my-fab-agent-setup && pipx install .` (or
    `python3 -m pip install --user .`) to get the `fab` command.
 3. `ln -s ~/workspace/projects/my-fab-agent-setup/src/config/fab.conf.toml ~/.config/fab/fab.conf.toml`
-4. `fab --scope global --harness opencode copy`.
+4. `fab --config ~/.config/fab/fab.conf.toml --scope global --harness opencode install`.
 5. Verify with `python3 -m unittest discover -s tests -v` and
    `python3 scripts/skills_audit.py --check --root src/modules/skills`.
