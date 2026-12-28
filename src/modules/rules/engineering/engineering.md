@@ -21,7 +21,34 @@ a skill's defaults.
 - **R10 Use the project's checks.** Before claiming done, run the project's
   formatter on the code you changed and its checks. Use the harness's LSP
   diagnostics and definitions, when available, rather than guessing a symbol.
+- **R136 Keep it simple (KISS).** Solve the problem that exists, not the
+  problem that might exist. A small feature gets a small change. Correct and
+  boring beats clever.
+- **R137 You aren't gonna need it (YAGNI).** Do not add interfaces, layers,
+  abstractions, containers, settings, generic frameworks, caches, queues or
+  background jobs unless the user asks, the codebase already uses them, or the
+  current requirement needs them. Future use is not a reason. Extend existing
+  code or the standard library before adding a module or dependency; prefer a
+  little repetition near the use over a bad abstraction.
+- **R138 Prefer composition over inheritance.** Compose small parts rather
+  than inheriting for code reuse; inherit only where the language's
+  polymorphism needs it.
+- **R139 Minimize state.** Prefer pure functions and local, short-lived state
+  over global or module-level mutable state. Give each datum one owner, push
+  side effects to the edges, make illegal states unrepresentable, and make
+  retryable operations idempotent.
+- **R140 Fail fast and explicitly.** Raise or surface errors at the point of
+  failure; never swallow them, default them away, or continue past a broken
+  precondition.
+- **R141 Hard requirements justify structure.** A hard requirement (security,
+  data integrity, concurrency, performance, accessibility, existing
+  architecture, an explicit request) can justify more structure. Pick the
+  simplest design that meets it and say why in a sentence.
+- **R142 Prefer correctness first.** When choices conflict, prefer:
+  correctness and explicit requirements > simplicity (fewest concepts, files,
+  steps, dependencies) > necessity > consistency with the codebase >
+  readability > extensibility (only on request).
+- **R143 Name what you will not build.** Before editing, pick the simplest
+  design and name what you will not build. Keep the plan short.
 
-For multi-step implementation, use the repo's workflow skills when installed
-(`implement`, `tdd`, `diagnosing-bugs`, `code-review`): they carry the sequence,
-these rules carry the floor.
+Whatever workflow skills are installed in the repo carry the sequence. These rules carry the floor.
