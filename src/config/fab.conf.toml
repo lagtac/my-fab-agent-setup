@@ -1,7 +1,7 @@
 # Canonical global fab config. Symlink or copy to ~/.config/fab/fab.conf.toml.
 
 rules = [
-  "rules/core/improvement.md",
+  "rules/core/self-improvement.md",
   "rules/engineering/engineering.md",
   "rules/tooling/check-layer.md",
 ]
