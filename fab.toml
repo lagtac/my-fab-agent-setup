@@ -7,8 +7,12 @@
 rules = ["rules/languages/py.md"]
 
 skills = [
-	"skills/my-dev-env/",
-	"skills/my-project-memory"
+  "skills/my-dev-env/",
+  "skills/my-project-memory",
+  "skills/my-status",
+  "skills/my-worklog",
+  "skills/my-roadmap",
+  "skills/my-changelog",
 ]
 
 [config]

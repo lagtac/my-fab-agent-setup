@@ -111,4 +111,3 @@ removing the wrong owner, not by patching the path.
 For checks: a second entry point — `package.json` scripts duplicating the
 `Makefile` verbs — or a linter installed globally instead of via the lockfile.
 Fix by removing the second owner.
-
