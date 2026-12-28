@@ -64,8 +64,9 @@ Scope is explicit: `--scope project` (default) installs into the project
 (`--output .`), `--scope global` installs into the harness global root and is
 limited to one harness per run. Project scope accepts multiple `--harness`.
 Scope changes only the destination and harness layout, not config discovery:
-running inside a project still layers that project's `fab.toml` into a global
-install unless `--config` pins the base or you run outside the project.
+when `--scope global` runs from a directory with a `fab.toml`, that project
+config is still layered into the global install, so pass `--config` (for
+example `--config ~/.config/fab/fab.conf.toml`) or run outside the project.
 
 ## Reconciling
 

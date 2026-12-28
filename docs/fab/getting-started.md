@@ -74,9 +74,10 @@ fab --config ~/.config/fab/fab.conf.toml --scope global --harness claude install
 ```
 
 `--scope global` changes only the destination and layout, not config discovery.
-Inside this repo, plain `fab --scope global ...` would also layer the repo's
-`fab.toml`; `--config` pins the global config as the base, or run from outside
-any project.
+When `--scope global` runs from a directory containing a `fab.toml` (such as
+this repo), pass `--config ~/.config/fab/fab.conf.toml` so the project config
+is not layered into the global install; alternatively, run from outside any
+project.
 
 - By default, `install` writes real files into the harness layout.
 - `--link` symlinks non-rule artifacts (agents, commands, skills, assets) to
