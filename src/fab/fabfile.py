@@ -153,12 +153,7 @@ def compose(doc: FabDoc) -> dict[str, list[str]]:
     """Resolve profile references recursively into ordered per-kind lists."""
     memo: dict[str, dict[str, list[str]]] = {}
 
-    def go(current: FabDoc, inherited_prefix: Path | None, stack: list[str]):
-        if current.modules_prefix is not None:
-            prefix = resolve_path(current.modules_prefix, current.base_dir)
-        else:
-            prefix = inherited_prefix
-
+    def go(current: FabDoc, stack: list[str]):
         result = {kind: [] for kind in KINDS}
         for ref in current.profiles or []:
             ref_path = resolve_path(ref, current.base_dir)
@@ -171,7 +166,7 @@ def compose(doc: FabDoc) -> dict[str, list[str]]:
                     raise FabError(f"cycle in profile references: {chain}")
                 subdoc = load_fabfile(ref_path)
                 stack.append(key)
-                sub = go(subdoc, prefix, stack)
+                sub = go(subdoc, stack)
                 stack.pop()
                 memo[key] = sub
             for kind in KINDS:
@@ -182,7 +177,7 @@ def compose(doc: FabDoc) -> dict[str, list[str]]:
         return result
 
     root_key = str(doc.source) if doc.source is not None else "<root>"
-    result = go(doc, None, [root_key])
+    result = go(doc, [root_key])
     for kind in KINDS:
         result[kind] = _dedupe(result[kind])
     return result
