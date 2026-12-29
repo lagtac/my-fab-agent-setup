@@ -8,7 +8,7 @@ The following apply when writing or editing TypeScript or JavaScript.
 - **R123 Prefer named exports.** Prefer named exports over default exports.
 
 ## Typing
-
+- **R66 Use strict typing.** Use strict typing for returns, variables, collections, and complex data; prefer structured models over loose dictionaries.
 - **R124 Run with strict mode.** Run with `strict` mode; any setting that relaxes it needs a reason and a comment.
 - **R125 Annotate signatures and exported APIs.** Annotate function signatures and exported APIs; let inference fill the obvious cases.
 - **R126 Narrow unknown at the boundary.** Narrow `unknown` at the boundary with type guards or a schema validator; don't cast.

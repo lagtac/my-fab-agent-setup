@@ -1,30 +1,26 @@
 # Coding
 
-The following apply when writing or editing code.
+<!--The engineering floor in `rules/contexts/engineering.md` applies first; these rules add code-level detail.-->
 
-**R59 Skip heavy sections for small scripts.** For small scripts and repo tooling, skip the OOP, strict-typing, and test-strategy sections; add type hints only where cheap.
+**R59 Skip heavy sections for small scripts.** For small scripts and repo tooling, skip the OOP and test-strategy sections; add type hints only where cheap.
 
-attribution: these rules are adapted from `https://kirill-markin.com/articles/claude-code-rules-for-ai/`
+<!--attribution: these rules are adapted from `https://kirill-markin.com/articles/claude-code-rules-for-ai/`-->
 
 ## Code Style
 
-- **R60 Follow the codebase style.** Prefer the style choices below, unless the codebase has established conventions and code style — then follow the codebase, so new code looks like it was written by the same author.
+- **R60 Follow the codebase style.** Prefer the style choices below, unless the codebase has established conventions and code style - then follow the codebase, so new code looks like it was written by the same author. For design conflicts, prefer correctness first.
 - **R61 Prefer functional over OOP.** Prefer functional programming over OOP
 - **R62 OOP only for connectors.** Use OOP classes only for connectors and interfaces to external systems
-- **R63 Write pure functions.** Write pure functions - only modify return values, never input parameters or global state
-- **R64 Follow DRY KISS YAGNI.** Follow DRY, KISS, and YAGNI principles
+- **R64 Follow DRY.** Avoid duplicate behavior unless the alternative is a worse abstraction.
 - **R65 Prefer simple native solutions.** Prefer simple, native, vendor-recommended solutions and avoid premature abstractions
-- **R66 Use strict typing.** Use strict typing for returns, variables, collections, and complex data; validate external/API data at runtime; require needed fields, ignore unrelated extra fields, prefer structured models over loose dictionaries, and avoid weak generic types like `Any`, `unknown`, or `List[Dict[str, Any]]`
 - **R67 No default parameter values.** Never use default parameter values - make all parameters explicit
 - **R68 Write single-purpose functions.** Write simple single-purpose functions - no multi-mode behavior, no flag parameters that switch logic. If the user needs multiple modes, they will ask explicitly
 
 ## Error Handling
 
-- **R69 Raise errors explicitly.** Always raise errors explicitly, never silently ignore them
 - **R70 Use specific error types.** Use specific error types that clearly indicate what went wrong
 - **R71 Avoid catch-all handlers.** Avoid catch-all exception handlers that hide the root cause
-- **R72 No silent recovery.** No fallbacks, symptom-masking guards, or silent recovery unless I explicitly ask for them; fix root causes and make code either succeed or fail with a clear error
-- **R73 Retry external calls with warnings.** External API or service calls: use retries with warnings, then raise the last error
+- **R73 Retry external calls with warnings.** External API or service calls: this is the scoped exception to fail-fast; use retries with warnings, then raise the last error
 - **R74 Clear error messages.** Error messages must be clear, actionable, and specific: explain what failed and why, include request params, response body, status codes, and avoid generic "something went wrong"
 - **R75 Structured log fields.** Logging should use structured fields instead of interpolating dynamic values into message strings
 
@@ -37,8 +33,7 @@ attribution: these rules are adapted from `https://kirill-markin.com/articles/cl
 
 ## Testing
 
-**R80 Respect the repo test strategy.** Respect the repository test strategy and add only the minimum useful tests for the requested change
-
+- **R80 Respect the repo test strategy.** Respect the repository test strategy and add only the minimum useful tests for the requested change
 - **R81 Prefer smoke and integration tests.** Prefer smoke, integration, and end-to-end tests over narrow unit or implementation-coupled regression tests; do not test static text, prompts, or config unless behavior depends on them
 - **R82 Mock only at boundaries.** Mock only at system boundaries (external APIs, time, randomness); use real integrations for your own code
 - **R83 Use stable IDs in UI tests.** UI tests and automations must use stable IDs, test IDs, or accessibility IDs instead of visible text, and fail fast without fallback clicks
@@ -51,11 +46,9 @@ attribution: these rules are adapted from `https://kirill-markin.com/articles/cl
 ## Workflow
 
 - **R86 Read before editing.** Read the existing code and relevant project instructions before editing
-- **R87 Smallest useful diff.** Make the smallest useful diff: change only the lines needed to solve the problem, and avoid unrelated improvements unless the user asks for them
 - **R88 Keep files small and cohesive.** Keep files small and cohesive; split by feature or responsibility when the project has no established structure
 - **R89 Do not revert unrelated changes.** Do not revert unrelated changes
 - **R90 Inspect instead of inventing.** If you are unsure, inspect the codebase instead of inventing patterns
-- **R91 Run checks before finishing.** When project instructions include test or lint commands, run them before finishing if the task changed code
 
 ## Documentation
 

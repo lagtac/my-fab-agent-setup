@@ -107,6 +107,7 @@ rules = [
   "rules/core/critical-thinking.md",
   "rules/core/communication.md",
   "rules/core/git.md",
+  "rules/contexts/engineering.md",
   "rules/contexts/coding.md",
   # your own rules, e.g. "rules/my-project.md"
 ]

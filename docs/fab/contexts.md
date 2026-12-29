@@ -19,13 +19,15 @@ alongside your other rules:
 ```toml
 rules = [
   "rules/core/identity.md",
+  "rules/contexts/engineering.md",
   "rules/contexts/coding.md",
 ]
 ```
 
-Each context profile is just a one-line `rules` list (for example
-`rules = ["rules/contexts/coding.md"]`), so referencing the profile is a
-secondary shortcut that saves spelling the module path:
+Each context profile is just a small `rules` list (for example the coding
+profile selects `rules/contexts/engineering.md` and
+`rules/contexts/coding.md`), so referencing the profile is a secondary shortcut
+that saves spelling the module paths:
 
 ```toml
 profiles = [
@@ -76,7 +78,7 @@ They opt in exactly like contexts — list the module directly, or reference the
 one-line profile in `src/profiles/languages/`:
 
 ```toml
-rules = ["rules/contexts/coding.md", "rules/languages/py.md"]
+rules = ["rules/contexts/engineering.md", "rules/contexts/coding.md", "rules/languages/py.md"]
 ```
 
 ## Tooling rules
@@ -86,5 +88,5 @@ convention — the `make` verbs a scaffolded project exposes, with the `Makefile
 owning what each verb runs. Opt in by listing the module:
 
 ```toml
-rules = ["rules/contexts/coding.md", "rules/tooling/check-layer.md"]
+rules = ["rules/contexts/engineering.md", "rules/contexts/coding.md", "rules/tooling/check-layer.md"]
 ```

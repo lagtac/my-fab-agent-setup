@@ -121,7 +121,7 @@ skill, and harness assets. List keys come before the `[config]` and `[assets]`
 tables:
 
 ```toml
-rules    = ["rules/core/identity.md", "rules/contexts/coding.md"]
+rules    = ["rules/core/identity.md", "rules/contexts/engineering.md", "rules/contexts/coding.md"]
 agents   = ["agents/reviewer.md"]
 commands = ["commands/commit.md"]
 skills   = ["skills/my-project-memory/"]
@@ -141,7 +141,7 @@ profiles = [
   "~/workspace/projects/my-fab-agent-setup/src/profiles/global/default.toml",
 ]
 
-rules    = ["rules/contexts/coding.md"]
+rules    = ["rules/contexts/engineering.md", "rules/contexts/coding.md"]
 agents   = ["agents/reviewer.md"]
 skills   = ["skills/my-project-memory/"]
 

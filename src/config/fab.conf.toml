@@ -2,7 +2,7 @@
 
 rules = [
   "rules/core/self-improvement.md",
-  "rules/engineering/engineering.md",
+  "rules/contexts/engineering.md",
   "rules/tooling/check-layer.md",
 ]
 

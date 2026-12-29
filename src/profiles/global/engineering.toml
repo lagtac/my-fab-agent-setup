@@ -1,6 +1,6 @@
 # Engineering global profile: identity plus the engineering rule set.
 rules = [
-  "rules/engineering/engineering.md",
+  "rules/contexts/engineering.md",
 ]
 
 [config]
