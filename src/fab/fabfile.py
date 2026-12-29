@@ -164,12 +164,12 @@ def merge(base: FabDoc, overlay: FabDoc) -> FabDoc:
     )
 
 
-def compose(doc: FabDoc) -> dict[str, list[str]]:
+def compose(doc: FabDoc) -> dict[ArtifactKind, list[str]]:
     """Resolve profile references recursively into ordered per-kind lists."""
-    memo: dict[str, dict[str, list[str]]] = {}
+    memo: dict[str, dict[ArtifactKind, list[str]]] = {}
 
-    def go(current: FabDoc, stack: list[str]):
-        result: dict[str, list[str]] = {str(kind): [] for kind in KINDS}
+    def go(current: FabDoc, stack: list[str]) -> dict[ArtifactKind, list[str]]:
+        result: dict[ArtifactKind, list[str]] = {kind: [] for kind in KINDS}
         for ref in current.profiles or []:
             ref_path = resolve_path(ref, current.base_dir)
             key = str(ref_path)

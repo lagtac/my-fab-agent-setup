@@ -95,13 +95,14 @@ def extract_region(text: str, path: str | Path) -> tuple[str, str, str]:
     return (before, body, after)
 
 
-def _require_source(source: Path, label: str) -> None:
-    if not (source.is_file() or source.is_dir()):
-        raise FabError(f"missing {label}: {source}")
+def _require_source(source: Path, label: str, *, allow_dir: bool = True) -> None:
+    if source.is_file() or (allow_dir and source.is_dir()):
+        return
+    raise FabError(f"missing {label}: {source}")
 
 
 def build_plan(
-    composed: dict[str, list[str]],
+    composed: dict[ArtifactKind, list[str]],
     assets: dict[str, list[str]] | None,
     modules_prefix: Path,
     manifests: dict[str, Manifest],
@@ -137,7 +138,7 @@ def build_plan(
                 raise FabError(f"harness {harness} does not support rules")
             sources = [resolve_path(entry, modules_prefix) for entry in rules]
             for source in sources:
-                _require_source(source, "module")
+                _require_source(source, "module", allow_dir=False)
             content = render_rules(sources).encode("utf-8")
             add(
                 PlanItem(
@@ -235,6 +236,10 @@ STATE_RECORD_FIELDS = frozenset(
 STATE_RECORD_REQUIRED = STATE_RECORD_FIELDS - {"region"}
 
 
+def _corrupt_state(state_path: Path) -> FabError:
+    return FabError(f"corrupt install state: {state_path}")
+
+
 @dataclass
 class StateRecord:
     target: Path
@@ -260,12 +265,11 @@ class StateRecord:
 
     @classmethod
     def from_mapping(cls, data: object, state_path: Path) -> StateRecord:
-        corrupt = FabError(f"corrupt install state: {state_path}")
         if not isinstance(data, dict):
-            raise corrupt
+            raise _corrupt_state(state_path)
         keys = set(data)
         if not keys >= STATE_RECORD_REQUIRED or not keys <= STATE_RECORD_FIELDS:
-            raise corrupt
+            raise _corrupt_state(state_path)
         target = data["target"]
         harness = data["harness"]
         fingerprint = data["fingerprint"]
@@ -273,21 +277,21 @@ class StateRecord:
         scope_raw = data["scope"]
         mode_raw = data["mode"]
         region = data.get("region", False)
-        if not isinstance(target, str) or not isinstance(harness, str):
-            raise corrupt
-        if not isinstance(fingerprint, str):
-            raise corrupt
-        if source is not None and not isinstance(source, str):
-            raise corrupt
-        if not isinstance(region, bool):
-            raise corrupt
-        if not isinstance(scope_raw, str) or not isinstance(mode_raw, str):
-            raise corrupt
+        if (
+            not isinstance(target, str)
+            or not isinstance(harness, str)
+            or not isinstance(fingerprint, str)
+            or (source is not None and not isinstance(source, str))
+            or not isinstance(region, bool)
+            or not isinstance(scope_raw, str)
+            or not isinstance(mode_raw, str)
+        ):
+            raise _corrupt_state(state_path)
         try:
             scope = Scope(scope_raw)
             mode = InstallMode(mode_raw)
         except ValueError:
-            raise corrupt from None
+            raise _corrupt_state(state_path) from None
         return cls(
             target=Path(target),
             scope=scope,
@@ -310,16 +314,15 @@ class InstallState:
 
     @classmethod
     def from_mapping(cls, data: object, state_path: Path) -> InstallState:
-        corrupt = FabError(f"corrupt install state: {state_path}")
         if not isinstance(data, dict) or set(data) != {"records"}:
-            raise corrupt
+            raise _corrupt_state(state_path)
         raw_records = data["records"]
         if not isinstance(raw_records, dict):
-            raise corrupt
+            raise _corrupt_state(state_path)
         records: dict[Path, StateRecord] = {}
         for key, raw_record in raw_records.items():
             if not isinstance(key, str):
-                raise corrupt
+                raise _corrupt_state(state_path)
             records[Path(key)] = StateRecord.from_mapping(raw_record, state_path)
         return cls(records=records)
 
@@ -564,10 +567,10 @@ def _check_overwritable(item: PlanItem, state: InstallState, force: bool) -> Non
         raise FabError(f"refusing to overwrite unowned target: {item.output}", exit_code=1)
 
 
-def _check_removable(key: Path, state: InstallState, force: bool) -> None:
+def _check_removable(target: Path, state: InstallState, force: bool) -> None:
     if force:
         return
-    record = state.records.get(key)
+    record = state.records.get(target)
     if record is None:
         return
     if current_fingerprint(record.target, record.mode) == record.fingerprint:
@@ -603,8 +606,13 @@ def _strip_empty_rules(item: PlanItem, state: InstallState) -> None:
     if record is None:
         return
     if not record.region:
+        try:
+            remove_target(record.target)
+        except OSError as error:
+            raise FabError(
+                f"cannot remove rules target {record.target}: {error}", exit_code=1
+            ) from error
         state.records.pop(item.output)
-        remove_target(record.target)
         return
     path = record.target
     if not path.is_file():
@@ -616,8 +624,11 @@ def _strip_empty_rules(item: PlanItem, state: InstallState) -> None:
         raise FabError(f"cannot strip rules region {path}: {error}", exit_code=1) from error
     before, _body, after = extract_region(text, path=path)
     remaining = before + after
+    try:
+        if remaining.strip() == "":
+            remove_target(path)
+        else:
+            path.write_text(remaining, encoding="utf-8")
+    except OSError as error:
+        raise FabError(f"cannot strip rules region {path}: {error}", exit_code=1) from error
     state.records.pop(item.output)
-    if remaining.strip() == "":
-        remove_target(path)
-    else:
-        path.write_text(remaining, encoding="utf-8")
