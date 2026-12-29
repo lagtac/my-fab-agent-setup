@@ -1,8 +1,10 @@
 # Canonical global fab config. Symlink or copy to ~/.config/fab/fab.conf.toml.
 
 rules = [
-  "rules/core/self-improvement.md",
   "rules/contexts/engineering.md",
+  "rules/core/git.md",
+  "rules/core/plan.md",
+  "rules/core/self-improvement.md",
   "rules/tooling/check-layer.md",
 ]
 
@@ -12,4 +14,4 @@ skills = []
 
 [config]
 modules_prefix = "~/workspace/projects/my-fab-agent-setup/src/modules"
-default_harnesses = ["opencode"]
+#default_harnesses = ["opencode"]
