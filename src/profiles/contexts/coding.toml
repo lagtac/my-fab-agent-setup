@@ -1,2 +1,3 @@
 # Coding context: reference from a project fab.toml to opt in.
-rules = ["rules/contexts/engineering.md", "rules/contexts/coding.md"]
+rules = ["rules/contexts/engineering.md", "rules/core/terminal.md"]
+skills = ["skills/my-coding/"]

@@ -4,10 +4,10 @@
 # after, and `assets` maps harness files. List each artifact directly — this is
 # the primary authoring style.
 
-rules    = ["rules/core/identity.md", "rules/contexts/engineering.md", "rules/contexts/coding.md"]
+rules    = ["rules/core/identity.md", "rules/contexts/engineering.md", "rules/core/terminal.md"]
 agents   = ["agents/reviewer.md"]
 commands = ["commands/commit.md"]
-skills   = ["skills/my-project-memory/"]
+skills   = ["skills/my-coding/", "skills/my-project-memory/"]
 
 [config]
 modules_prefix = "~/workspace/projects/my-fab-agent-setup/src/modules"

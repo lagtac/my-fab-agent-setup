@@ -1,6 +1,13 @@
-# Coding
+---
+name: my-coding
+description: >
+  Code-level preferences for writing, editing, or reviewing code: style,
+  error handling, dependencies, testing, workflow, and documentation. Trigger
+  on writing code, editing code, reviewing code, implementing a feature, or
+  fixing a bug.
+---
 
-<!-- The engineering floor in `rules/contexts/engineering.md` applies first; these rules add code-level preferences for coding projects. -->
+# Coding
 
 ## Code Style
 
@@ -35,15 +42,9 @@
 - **R82 Mock only at boundaries.** Prefer real implementations for application code. Mock or fake external dependencies and other collaborators when necessary for isolation, determinism or impractical integrations.
 - **R83 Use stable IDs in UI tests.** UI tests and automations should use stable IDs, test IDs or accessibility IDs instead of unstable visible text. Fail fast rather than using arbitrary fallback clicks.
 
-## Terminal Usage
-
-- **R84 Prefer non-interactive commands.** Prefer non-interactive commands with flags over interactive ones.
-- **R85 Non-interactive git diff.** Use `git --no-pager diff` to avoid interactive pagers.
-
 ## Workflow
 
 - **R88 Keep files small and cohesive.** Organize files around clear responsibilities, following the established project structure. Split files when doing so improves cohesion and maintainability, not merely to meet arbitrary size limits.
-- **R89 Preserve unrelated changes.** Never revert or overwrite unrelated existing changes.
 
 ## Documentation
 

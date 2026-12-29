@@ -108,8 +108,11 @@ rules = [
   "rules/core/communication.md",
   "rules/core/git.md",
   "rules/contexts/engineering.md",
-  "rules/contexts/coding.md",
+  "rules/core/terminal.md",
   # your own rules, e.g. "rules/my-project.md"
+]
+skills = [
+  "skills/my-coding/",
 ]
 ```
 

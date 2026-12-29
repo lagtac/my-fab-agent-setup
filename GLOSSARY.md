@@ -103,8 +103,9 @@ in fab).
 _Avoid_: default rule, universal rule
 
 **Context rule**:
-An opt-in rule module for one kind of work — coding, research, writing, or a
-language. Selected per project. Not the LLM context window.
+An opt-in rule module for one kind of work — research, writing, or a language.
+The coding context combines engineering and terminal rules with the `my-coding`
+skill. Selected per project. Not the LLM context window.
 _Avoid_: profile, layer
 
 **Promotion**:

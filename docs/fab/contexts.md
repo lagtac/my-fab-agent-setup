@@ -1,9 +1,10 @@
-# Rule contexts
+# Contexts
 
-Context rules apply to one kind of project. They live under
-`src/modules/rules/contexts/`, and each context profile under
-`src/profiles/contexts/` selects its module. They do not load automatically; a
-project opts in by listing the context module in its `fab.toml`.
+Context profiles apply to one kind of project. They live under
+`src/profiles/contexts/` and select the modules for that kind — usually rule
+modules under `src/modules/rules/contexts/`, and for coding also the `my-coding`
+skill. They do not load automatically; a project opts in by listing the context
+modules in its `fab.toml`.
 
 Pick the file that matches the project:
 
@@ -13,21 +14,24 @@ Pick the file that matches the project:
 
 ## Applying a context
 
-The primary way is to list the context's rule module directly under `rules`,
-alongside your other rules:
+The primary way is to list the context's rule modules directly under `rules`,
+and its skills under `skills`, alongside your other modules:
 
 ```toml
 rules = [
   "rules/core/identity.md",
   "rules/contexts/engineering.md",
-  "rules/contexts/coding.md",
+  "rules/core/terminal.md",
+]
+skills = [
+  "skills/my-coding/",
 ]
 ```
 
-Each context profile is just a small `rules` list (for example the coding
-profile selects `rules/contexts/engineering.md` and
-`rules/contexts/coding.md`), so referencing the profile is a secondary shortcut
-that saves spelling the module paths:
+Each context profile is just a small set of modules (for example the coding
+profile selects `rules/contexts/engineering.md`, `rules/core/terminal.md`, and
+the `my-coding` skill), so referencing the profile is a secondary shortcut that
+saves spelling the module paths:
 
 ```toml
 profiles = [
@@ -63,9 +67,11 @@ modules_prefix = "~/workspace/projects/my-fab-agent-setup/src/modules"
 ## More than one context
 
 A project that spans two kinds, such as a coding project with a docs site, can
-list both context modules directly under `rules` (or both context profiles in
-one `profiles` array). The composed instruction file (`AGENTS.md` for OpenCode,
-`CLAUDE.md` for Claude Code) then carries both contexts in order.
+list both contexts' modules directly (under `rules`, and under `skills` for a
+skill such as `my-coding`) or list both context profiles in one `profiles`
+array. The composed instruction file (`AGENTS.md` for OpenCode, `CLAUDE.md` for
+Claude Code) then carries both rule sets in order, and the selected skills are
+installed alongside it.
 
 ## Language rules
 
@@ -78,7 +84,7 @@ They opt in exactly like contexts — list the module directly, or reference the
 one-line profile in `src/profiles/languages/`:
 
 ```toml
-rules = ["rules/contexts/engineering.md", "rules/contexts/coding.md", "rules/languages/py.md"]
+rules = ["rules/contexts/engineering.md", "rules/core/terminal.md", "rules/languages/py.md"]
 ```
 
 ## Tooling rules
@@ -88,5 +94,5 @@ convention — the `make` verbs a scaffolded project exposes, with the `Makefile
 owning what each verb runs. Opt in by listing the module:
 
 ```toml
-rules = ["rules/contexts/engineering.md", "rules/contexts/coding.md", "rules/tooling/check-layer.md"]
+rules = ["rules/contexts/engineering.md", "rules/core/terminal.md", "rules/tooling/check-layer.md"]
 ```
