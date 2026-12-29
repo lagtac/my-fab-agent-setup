@@ -6,15 +6,20 @@ import json
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from .errors import FabError
+from .fabfile import ArtifactKind
+
+if TYPE_CHECKING:
+    from .install import Scope
 
 LAYOUT_KEY = {
-    "rules": "instructions",
-    "agents": "agents",
-    "commands": "commands",
-    "skills": "skills",
-    "assets": "assets",
+    ArtifactKind.RULES: "instructions",
+    ArtifactKind.AGENTS: "agents",
+    ArtifactKind.COMMANDS: "commands",
+    ArtifactKind.SKILLS: "skills",
+    ArtifactKind.ASSETS: "assets",
 }
 
 
@@ -80,11 +85,11 @@ def load_manifest(path: Path) -> Manifest:
     )
 
 
-def layout_path(manifest: Manifest, scope: str, kind: str) -> str | None:
+def layout_path(manifest: Manifest, scope: Scope, kind: ArtifactKind) -> str | None:
     """Return the relative install path for a fab kind in a scope, or None."""
     scope_layout = manifest.layouts.get(scope)
     if scope_layout is None:
-        raise FabError(f"harness {manifest.harness} has no {scope!r} layout")
+        raise FabError(f"harness {manifest.harness} has no {scope.value!r} layout")
     return scope_layout.get(LAYOUT_KEY[kind])
 
 

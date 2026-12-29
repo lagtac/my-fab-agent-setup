@@ -5,11 +5,26 @@ from __future__ import annotations
 import json
 import tomllib
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 from .errors import FabError
 
-KINDS = ("rules", "agents", "commands", "skills")
+
+class ArtifactKind(StrEnum):
+    RULES = "rules"
+    AGENTS = "agents"
+    COMMANDS = "commands"
+    SKILLS = "skills"
+    ASSETS = "assets"
+
+
+KINDS = (
+    ArtifactKind.RULES,
+    ArtifactKind.AGENTS,
+    ArtifactKind.COMMANDS,
+    ArtifactKind.SKILLS,
+)
 LIST_KEYS = KINDS + ("profiles",)
 
 
@@ -149,17 +164,12 @@ def merge(base: FabDoc, overlay: FabDoc) -> FabDoc:
     )
 
 
-def compose(doc: FabDoc) -> dict[str, list[str]]:
+def compose(doc: FabDoc) -> dict[ArtifactKind, list[str]]:
     """Resolve profile references recursively into ordered per-kind lists."""
-    memo: dict[str, dict[str, list[str]]] = {}
+    memo: dict[str, dict[ArtifactKind, list[str]]] = {}
 
-    def go(current: FabDoc, inherited_prefix: Path | None, stack: list[str]):
-        if current.modules_prefix is not None:
-            prefix = resolve_path(current.modules_prefix, current.base_dir)
-        else:
-            prefix = inherited_prefix
-
-        result = {kind: [] for kind in KINDS}
+    def go(current: FabDoc, stack: list[str]) -> dict[ArtifactKind, list[str]]:
+        result: dict[ArtifactKind, list[str]] = {kind: [] for kind in KINDS}
         for ref in current.profiles or []:
             ref_path = resolve_path(ref, current.base_dir)
             key = str(ref_path)
@@ -171,7 +181,7 @@ def compose(doc: FabDoc) -> dict[str, list[str]]:
                     raise FabError(f"cycle in profile references: {chain}")
                 subdoc = load_fabfile(ref_path)
                 stack.append(key)
-                sub = go(subdoc, prefix, stack)
+                sub = go(subdoc, stack)
                 stack.pop()
                 memo[key] = sub
             for kind in KINDS:
@@ -182,7 +192,7 @@ def compose(doc: FabDoc) -> dict[str, list[str]]:
         return result
 
     root_key = str(doc.source) if doc.source is not None else "<root>"
-    result = go(doc, None, [root_key])
+    result = go(doc, [root_key])
     for kind in KINDS:
         result[kind] = _dedupe(result[kind])
     return result
