@@ -46,7 +46,9 @@ flowchart TB
 edges. `cli.py` is the entry point and orchestration hub; `install.py` is the
 only module that depends on two others (`fabfile` for `resolve_path`,
 `manifest` for `Manifest`/`layout_path`). `errors.py` is a leaf used by
-everything else.
+everything else. `FabDoc` also carries the optional `[config]
+default_harnesses` list, which `cli.py` uses for harness resolution when
+`--harness` is absent; an explicit `--harness` replaces it.
 
 ## 2. External relations (context)
 
@@ -112,13 +114,16 @@ flowchart TB
 
 The left-to-right spine is pure transformation: config layers — discovered
 global and project files, an explicit `--config` base, and an optional
-positional `PROFILE` overlay — are merged into an effective `FabDoc`, `compose`
-resolves profile references recursively into ordered per-kind lists, and
-`build_plan` folds those lists and the harness
-manifests into concrete `PlanItem`s. The bottom path is the reconciliation
-loop: `load_state` + `stale_removals` compute what to delete, `reconcile`
-validates every conflict before mutating anything, then links/copies into the
-output layout and writes the new state.
+positional `PROFILE` overlay — are merged into an effective `FabDoc` (carrying
+`modules_prefix`, `default_harnesses`, and the per-kind module lists),
+`compose` resolves profile references recursively into ordered per-kind lists,
+and `build_plan` folds those lists and the harness manifests into concrete
+`PlanItem`s. Harness selection comes from `--harness` when present, otherwise
+from the effective `default_harnesses`; a run fails with an input error only
+when neither selects a harness. The bottom path is the reconciliation loop:
+`load_state` + `stale_removals` compute what to delete, `reconcile` validates
+every conflict before mutating anything, then links/copies into the output
+layout and writes the new state.
 
 Kind selection (`--rules`, `--agents`, `--commands`, `--skills`, `--assets`,
 or `--all`) feeds both `build_plan` and `stale_removals`, so only selected

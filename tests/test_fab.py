@@ -396,6 +396,212 @@ class DiscoveryTest(unittest.TestCase):
             self.assertIn("# Identity", (w.project / "AGENTS.md").read_text())
 
 
+class DefaultHarnessesTest(unittest.TestCase):
+    def test_default_harnesses_used_when_harness_absent(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={
+                        "modules_prefix": "modules",
+                        "default_harnesses": ["opencode"],
+                    },
+                )
+            )
+            result = w.run("install")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("# Identity", (w.project / "AGENTS.md").read_text())
+
+    def test_explicit_harness_replaces_defaults(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={
+                        "modules_prefix": "modules",
+                        "default_harnesses": ["opencode"],
+                    },
+                )
+            )
+            result = w.run("--harness", "claude", "install")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((w.project / "CLAUDE.md").is_file())
+            self.assertFalse((w.project / "AGENTS.md").exists())
+
+    def test_missing_default_harnesses_works_with_harness(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            result = w.run("--harness", "opencode", "install")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((w.project / "AGENTS.md").is_file())
+
+    def test_missing_default_harnesses_and_harness_is_input_error(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            result = w.run("install")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("harness", result.stderr)
+
+    def test_empty_default_harnesses_with_no_harness_is_input_error(self) -> None:
+        with WorkTree() as w:
+            w.profile(fab_toml(config={"modules_prefix": "modules", "default_harnesses": []}))
+            result = w.run("install")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("harness", result.stderr)
+
+    def test_project_overrides_global_default_harnesses(self) -> None:
+        with WorkTree() as w:
+            write(
+                w.home / ".config" / "fab" / "fab.conf.toml",
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={
+                        "modules_prefix": str(w.modules),
+                        "default_harnesses": ["opencode"],
+                    },
+                ),
+            )
+            w.profile(
+                fab_toml(config={"modules_prefix": "modules", "default_harnesses": ["claude"]})
+            )
+            result = w.run("install")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((w.project / "CLAUDE.md").is_file())
+            self.assertFalse((w.project / "AGENTS.md").exists())
+
+    def test_absent_default_harnesses_inherits_from_earlier_layer(self) -> None:
+        with WorkTree() as w:
+            write(
+                w.home / ".config" / "fab" / "fab.conf.toml",
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={
+                        "modules_prefix": str(w.modules),
+                        "default_harnesses": ["opencode"],
+                    },
+                ),
+            )
+            w.profile(fab_toml(config={"modules_prefix": "modules"}))
+            result = w.run("install")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((w.project / "AGENTS.md").is_file())
+
+    def test_empty_list_clears_inherited_default_harnesses(self) -> None:
+        with WorkTree() as w:
+            write(
+                w.home / ".config" / "fab" / "fab.conf.toml",
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={
+                        "modules_prefix": str(w.modules),
+                        "default_harnesses": ["opencode"],
+                    },
+                ),
+            )
+            w.profile(fab_toml(config={"modules_prefix": "modules", "default_harnesses": []}))
+            no_harness = w.run("install")
+            self.assertEqual(no_harness.returncode, 2, no_harness.stderr)
+            explicit = w.run("--harness", "claude", "install")
+            self.assertEqual(explicit.returncode, 0, explicit.stderr)
+            self.assertTrue((w.project / "CLAUDE.md").is_file())
+
+    def test_wrong_type_default_harnesses_is_rejected(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(config={"modules_prefix": "modules", "default_harnesses": "opencode"})
+            )
+            result = w.run("install")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("fab.toml", result.stderr)
+            self.assertIn("default_harnesses", result.stderr)
+
+    def test_non_string_default_harnesses_entries_are_rejected(self) -> None:
+        with WorkTree() as w:
+            cfg = w.root / "bad.json"
+            write(
+                cfg,
+                json.dumps(
+                    {
+                        "config": {
+                            "modules_prefix": str(w.modules),
+                            "default_harnesses": ["opencode", 3],
+                        }
+                    }
+                ),
+            )
+            result = w.run("--config", str(cfg), "install")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("bad.json", result.stderr)
+            self.assertIn("default_harnesses", result.stderr)
+
+    def test_unknown_config_key_is_still_rejected(self) -> None:
+        with WorkTree() as w:
+            w.profile('rules = []\n[config]\nmodules_prefix = "modules"\nwat = true\n')
+            result = w.run("--harness", "opencode", "install")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("unknown [config] key", result.stderr)
+
+    def test_unknown_default_harness_is_an_error(self) -> None:
+        with WorkTree() as w:
+            w.profile(fab_toml(config={"modules_prefix": "modules", "default_harnesses": ["vim"]}))
+            result = w.run("install")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("unknown harness", result.stderr)
+
+    def test_json_fab_file_accepts_default_harnesses(self) -> None:
+        with WorkTree() as w:
+            cfg = w.root / "cfg.json"
+            write(
+                cfg,
+                json.dumps(
+                    {
+                        "config": {
+                            "modules_prefix": str(w.modules),
+                            "default_harnesses": ["opencode"],
+                        },
+                        "rules": ["rules/core/identity.md"],
+                    }
+                ),
+            )
+            result = w.run("--config", str(cfg), "install")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("# Identity", (w.project / "AGENTS.md").read_text())
+
+    def test_canonical_and_repo_configs_are_valid_without_default_harnesses(self) -> None:
+        with WorkTree() as w:
+            canonical = SRC / "config" / "fab.conf.toml"
+            overlay = w.root / "overlay.toml"
+            write(
+                overlay,
+                fab_toml(config={"modules_prefix": str(SRC.parent / "src" / "modules")}),
+            )
+            missing = w.run("--config", str(canonical), "install", str(overlay))
+            self.assertEqual(missing.returncode, 2, missing.stderr)
+            self.assertIn("harness", missing.stderr)
+            installed = w.run(
+                "--config", str(canonical), "--harness", "opencode", "install", str(overlay)
+            )
+            self.assertEqual(installed.returncode, 0, installed.stderr)
+            self.assertTrue((w.project / "AGENTS.md").is_file())
+
+            repo_fab = SRC.parent / "fab.toml"
+            missing_repo = w.run("--config", str(repo_fab), "install")
+            self.assertEqual(missing_repo.returncode, 2, missing_repo.stderr)
+            self.assertIn("harness", missing_repo.stderr)
+            installed_repo = w.run("--config", str(repo_fab), "--harness", "opencode", "install")
+            self.assertEqual(installed_repo.returncode, 0, installed_repo.stderr)
+
+
 class CompositionTest(unittest.TestCase):
     def test_profile_references_compose_in_order_then_append(self) -> None:
         with WorkTree() as w:

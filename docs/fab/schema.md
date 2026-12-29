@@ -17,7 +17,7 @@ other profiles. This page is the full reference; the terms are defined in
 | `commands` | list of strings | Command module paths. |
 | `skills` | list of strings | Skill module paths. |
 | `assets` | table | Per-harness asset paths. |
-| `config` | table | Holds `modules_prefix`. |
+| `config` | table | Holds `modules_prefix` and `default_harnesses`. |
 | `profiles` | list of strings | Secondary: paths to other fab files, composed before this file's own lists. |
 
 Any other top-level key is an input error. The old `[profile.*]` wrapper form
@@ -29,6 +29,7 @@ is rejected: fab files are flat. List values must be lists of strings;
 ```toml
 [config]
 modules_prefix = "~/workspace/projects/my-fab-agent-setup/src/modules"
+default_harnesses = ["opencode"]
 ```
 
 - `modules_prefix` is a string with no default. It must be set somewhere in
@@ -36,6 +37,17 @@ modules_prefix = "~/workspace/projects/my-fab-agent-setup/src/modules"
 - It resolves relative to the file that declares it; `~` expands and absolute
   paths stay absolute. Referenced profiles inherit the resolved value unless
   they override it in their own `[config]`.
+- `default_harnesses` is an optional list of harness names used when
+  `--harness` is absent. The key may be omitted; a fab file without it is
+  valid config. An explicit `--harness` replaces the defaults entirely rather
+  than appending to them. A run fails with an input error only when neither
+  `default_harnesses` nor `--harness` selects a harness. Harness names are
+  validated by loading their adapter manifests, so an unknown name fails with
+  the unknown-harness error.
+- `default_harnesses` follows the list merge rule: a later layer's present
+  list replaces an earlier one, an absent key inherits, and
+  `default_harnesses = []` clears an inherited value. The canonical global
+  config leaves the key commented out and unset.
 
 ## `rules`, `agents`, `commands`, `skills`
 
@@ -121,10 +133,10 @@ first, and a positional `PROFILE` layers on top of them.
 | `--config FILE PROFILE` | `FILE` → `PROFILE` |
 | `PROFILE` | discovered global config → discovered project config → `PROFILE` |
 
-Merge is override-by-key: a list present in a later layer replaces the earlier
-list, `assets` entries merge per harness, and absent keys inherit. A `PROFILE`
-that omits `modules_prefix` (or any other key) inherits it from the resolved
-base.
+Merge is override-by-key: a list present in a later layer (including
+`default_harnesses` under `[config]`) replaces the earlier list, `assets`
+entries merge per harness, and absent keys inherit. A `PROFILE` that omits
+`modules_prefix` (or any other key) inherits it from the resolved base.
 
 ## Formats
 

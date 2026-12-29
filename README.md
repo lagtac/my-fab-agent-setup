@@ -16,12 +16,15 @@ OpenCode and Claude Code expect.
   layers, resolves profile references, composes rules into one instruction file
   per harness, and installs (copy by default, `--link` for non-rule artifacts)
   the selected artifacts into the chosen harnesses, reconciling against
-  recorded install state. `--rules`, `--agents`, `--commands`, `--skills`,
-  `--assets`, and `--all` limit a run to selected artifact kinds; unselected
-  kinds and their state records stay untouched, and legacy state records
-  without a recorded kind are left alone during partial runs.
+  recorded install state. Harnesses come from `--harness` or the optional
+  `[config] default_harnesses` list; an explicit `--harness` replaces the
+  defaults, and a run fails only when neither selects a harness. `--rules`,
+  `--agents`, `--commands`, `--skills`, `--assets`, and `--all` limit a run to
+  selected artifact kinds; unselected kinds and their state records stay
+  untouched, and legacy state records without a recorded kind are left alone
+  during partial runs.
 - `src/config/fab.conf.toml` is the canonical global config, symlinkable to
-  `~/.config/fab/`.
+  `~/.config/fab/`; its `default_harnesses` line is commented out and unset.
 
 ## Install
 
