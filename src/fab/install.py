@@ -352,19 +352,33 @@ def save_state(state: InstallState) -> None:
     os.replace(tmp, path)
 
 
+def _read_target_text(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        raise FabError(f"cannot read target {path}: {error}") from error
+
+
+def _read_bytes(path: Path) -> bytes:
+    try:
+        return path.read_bytes()
+    except (OSError, UnicodeDecodeError) as error:
+        raise FabError(f"cannot read {path}: {error}") from error
+
+
 def digest_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
 def digest_path(path: Path) -> str:
     if path.is_file():
-        return digest_bytes(path.read_bytes())
+        return digest_bytes(_read_bytes(path))
     if path.is_dir():
         digest = hashlib.sha256()
         for child in sorted(p for p in path.rglob("*") if p.is_file()):
             digest.update(child.relative_to(path).as_posix().encode())
             digest.update(b"\0")
-            digest.update(digest_bytes(child.read_bytes()).encode())
+            digest.update(digest_bytes(_read_bytes(child)).encode())
             digest.update(b"\0")
         return digest.hexdigest()
     return ""
@@ -383,7 +397,10 @@ def target_fingerprint(item: PlanItem) -> str:
 def current_fingerprint(output: Path, mode: InstallMode) -> str | None:
     if mode == InstallMode.LINK:
         if output.is_symlink():
-            return "link:" + os.readlink(output)
+            try:
+                return "link:" + os.readlink(output)
+            except OSError as error:
+                raise FabError(f"cannot read target {output}: {error}") from error
         return None
     if output.exists():
         return "digest:" + digest_path(output)
@@ -394,7 +411,7 @@ def region_fingerprint(output: Path) -> str | None:
     """Fingerprint only the rules region body of ``output``, if present."""
     if not output.is_file():
         return None
-    text = output.read_text(encoding="utf-8")
+    text = _read_target_text(output)
     if not _has_region(text):
         return None
     _before, body, _after = extract_region(text, path=output)
@@ -428,7 +445,7 @@ def install_item(item: PlanItem) -> None:
             shutil.copytree(source, item.output)
         else:
             shutil.copy2(source, item.output)
-    except OSError as error:
+    except (OSError, UnicodeDecodeError) as error:
         raise FabError(f"cannot install {item.output}: {error}", exit_code=1) from error
 
 
@@ -441,7 +458,10 @@ def _install_region(item: PlanItem) -> None:
     if not path.exists():
         path.write_text(wrap_region(body), encoding="utf-8")
         return
-    text = path.read_text(encoding="utf-8")
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        raise FabError(f"cannot install rules region {path}: {error}", exit_code=1) from error
     if not _has_region(text):
         # No markers: adopt the file by appending the region at the end.
         if text and not text.endswith("\n"):
@@ -568,7 +588,7 @@ def _check_empty_rules(item: PlanItem, state: InstallState, force: bool) -> None
     if record.region:
         path = record.target
         if path.is_file():
-            extract_region(path.read_text(encoding="utf-8"), path=path)
+            extract_region(_read_target_text(path), path=path)
         return
     _check_removable(item.output, state, force)
 
@@ -590,7 +610,10 @@ def _strip_empty_rules(item: PlanItem, state: InstallState) -> None:
     if not path.is_file():
         state.records.pop(item.output)
         return
-    text = path.read_text(encoding="utf-8")
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        raise FabError(f"cannot strip rules region {path}: {error}", exit_code=1) from error
     before, _body, after = extract_region(text, path=path)
     remaining = before + after
     state.records.pop(item.output)

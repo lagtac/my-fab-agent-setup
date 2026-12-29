@@ -860,6 +860,76 @@ class StateValidationTest(unittest.TestCase):
             )
 
 
+class ReadFailureTest(unittest.TestCase):
+    def _install_rules(self, w: WorkTree):
+        w.profile(
+            fab_toml(
+                lists={"rules": ["rules/core/identity.md"]},
+                config={"modules_prefix": "modules"},
+            )
+        )
+        return w.run("--harness", "opencode", "install")
+
+    def test_non_utf8_instruction_target_is_input_error_and_mutates_nothing(self) -> None:
+        with WorkTree() as w:
+            target = w.project / "AGENTS.md"
+            original = b"\xff\xfe not utf-8\n"
+            target.write_bytes(original)
+            result = self._install_rules(w)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn(str(target), result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertEqual(target.read_bytes(), original)
+
+    def test_unreadable_owned_target_is_input_error_and_mutates_nothing(self) -> None:
+        if os.geteuid() == 0:
+            self.skipTest("permission checks do not apply as root")
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"agents": ["agents/reviewer.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            self.assertEqual(w.run("--harness", "opencode", "install").returncode, 0)
+            target = w.project / ".opencode" / "agents" / "reviewer.md"
+            target.chmod(0)
+            try:
+                result = w.run("--harness", "opencode", "install")
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn(str(target), result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+            finally:
+                target.chmod(0o644)
+
+    def test_non_utf8_rules_module_is_input_error(self) -> None:
+        with WorkTree() as w:
+            source = w.modules / "rules" / "core" / "identity.md"
+            source.write_bytes(b"\xff\xfe not utf-8\n")
+            result = self._install_rules(w)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn(str(source), result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertFalse((w.project / "AGENTS.md").exists())
+
+    def test_read_failure_while_installing_agent_is_write_conflict(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"agents": ["agents/reviewer.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            source = w.modules / "agents" / "reviewer.md"
+            source.unlink()
+            source.mkdir()
+            (source / "broken.md").symlink_to(source / "missing.md")
+            result = w.run("--harness", "opencode", "install")
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn(str(w.project / ".opencode" / "agents" / "reviewer.md"), result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+
+
 class RulesRegionTest(unittest.TestCase):
     def test_region_body_is_replaced_prose_preserved(self) -> None:
         with WorkTree() as w:
