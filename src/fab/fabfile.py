@@ -35,6 +35,7 @@ class FabDoc:
     source: Path | None
     base_dir: Path
     modules_prefix: str | None
+    default_harnesses: list[str] | None
     rules: list[str] | None
     agents: list[str] | None
     commands: list[str] | None
@@ -96,8 +97,14 @@ def _parse(data: object, path: Path) -> FabDoc:
     prefix = config.get("modules_prefix")
     if prefix is not None and not isinstance(prefix, str):
         raise FabError(f"{path}: [config] modules_prefix must be a string")
+    default_harnesses = config.get("default_harnesses")
+    if default_harnesses is not None and (
+        not isinstance(default_harnesses, list)
+        or any(not isinstance(entry, str) for entry in default_harnesses)
+    ):
+        raise FabError(f"{path}: [config] default_harnesses must be a list of strings")
     for key in config:
-        if key != "modules_prefix":
+        if key not in {"modules_prefix", "default_harnesses"}:
             raise FabError(f"{path}: unknown [config] key {key!r}")
 
     assets = data.get("assets")
@@ -126,6 +133,7 @@ def _parse(data: object, path: Path) -> FabDoc:
         source=path,
         base_dir=path.parent,
         modules_prefix=prefix,
+        default_harnesses=default_harnesses,
         rules=lists["rules"],
         agents=lists["agents"],
         commands=lists["commands"],
@@ -155,6 +163,7 @@ def merge(base: FabDoc, overlay: FabDoc) -> FabDoc:
         source=overlay.source if overlay.source is not None else base.source,
         base_dir=prefix_dir,
         modules_prefix=prefix,
+        default_harnesses=pick(base.default_harnesses, overlay.default_harnesses),
         rules=pick(base.rules, overlay.rules),
         agents=pick(base.agents, overlay.agents),
         commands=pick(base.commands, overlay.commands),

@@ -56,7 +56,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         action="append",
         dest="harnesses",
         metavar="HARNESS",
-        help="target harness (repeatable)",
+        help="target harness (repeatable; replaces default_harnesses)",
     )
     parser.add_argument("command", choices=["install"], help="install command")
     parser.add_argument(
@@ -118,14 +118,15 @@ def execute(args: argparse.Namespace) -> int:
         raise FabError("modules_prefix is required in the root config or profile")
     modules_prefix = resolve_path(effective.modules_prefix, effective.base_dir)
 
-    if not args.harnesses:
-        raise FabError("at least one --harness is required")
+    harnesses = args.harnesses if args.harnesses else effective.default_harnesses
+    if not harnesses:
+        raise FabError("no harness selected: pass --harness or set [config] default_harnesses")
     scope = Scope(args.scope)
-    if scope == Scope.GLOBAL and len(args.harnesses) > 1:
+    if scope == Scope.GLOBAL and len(harnesses) > 1:
         raise FabError("global scope supports exactly one harness per invocation")
 
     manifests = {}
-    for harness in args.harnesses:
+    for harness in harnesses:
         manifests[harness] = load_manifest(modules_prefix / "_harnesses" / harness / "fab.json")
 
     composed = compose(effective)
@@ -135,9 +136,9 @@ def execute(args: argparse.Namespace) -> int:
     elif scope == Scope.PROJECT:
         output_root = Path.cwd()
     else:
-        output_root = resolve_global_root(manifests[args.harnesses[0]])
+        output_root = resolve_global_root(manifests[harnesses[0]])
 
-    output_roots = {harness: output_root for harness in args.harnesses}
+    output_roots = {harness: output_root for harness in harnesses}
 
     mode = InstallMode.LINK if args.link else InstallMode.COPY
     items = build_plan(
@@ -145,7 +146,7 @@ def execute(args: argparse.Namespace) -> int:
         effective.assets,
         modules_prefix,
         manifests,
-        args.harnesses,
+        harnesses,
         scope,
         output_root,
         mode,
