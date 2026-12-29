@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from .errors import FabError
-from .fabfile import FabDoc, compose, load_fabfile, merge, resolve_path
+from .fabfile import ArtifactKind, FabDoc, compose, load_fabfile, merge, resolve_path
 from .install import (
     InstallMode,
     Scope,
@@ -58,6 +58,17 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         metavar="HARNESS",
         help="target harness (repeatable)",
     )
+    parser.add_argument("--rules", action="store_true", help="select the rules kind")
+    parser.add_argument("--agents", action="store_true", help="select the agents kind")
+    parser.add_argument("--commands", action="store_true", help="select the commands kind")
+    parser.add_argument("--skills", action="store_true", help="select the skills kind")
+    parser.add_argument("--assets", action="store_true", help="select the assets kind")
+    parser.add_argument(
+        "--all",
+        dest="all_kinds",
+        action="store_true",
+        help="select every artifact kind (default when no kind flag is given)",
+    )
     parser.add_argument("command", choices=["install"], help="install command")
     parser.add_argument(
         "profile",
@@ -65,7 +76,23 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         metavar="PROFILE",
         help="profile layered on top of the resolved config (overrides keys it defines)",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    specific = (args.rules, args.agents, args.commands, args.skills, args.assets)
+    if args.all_kinds and any(specific):
+        parser.error("--all cannot be combined with a specific kind flag")
+    return args
+
+
+def selected_kinds(args: argparse.Namespace) -> set[ArtifactKind]:
+    flags = (
+        (args.rules, ArtifactKind.RULES),
+        (args.agents, ArtifactKind.AGENTS),
+        (args.commands, ArtifactKind.COMMANDS),
+        (args.skills, ArtifactKind.SKILLS),
+        (args.assets, ArtifactKind.ASSETS),
+    )
+    selected = {kind for enabled, kind in flags if enabled}
+    return selected if selected else set(ArtifactKind)
 
 
 def discover_global() -> Path | None:
@@ -142,6 +169,7 @@ def execute(args: argparse.Namespace) -> int:
         }
 
     mode = InstallMode.LINK if args.link else InstallMode.COPY
+    kinds = selected_kinds(args)
     items = build_plan(
         composed,
         effective.assets,
@@ -151,11 +179,12 @@ def execute(args: argparse.Namespace) -> int:
         scope,
         output_roots,
         mode,
+        kinds,
     )
 
     state = load_state()
     desired = {item.output for item in items}
-    removals = stale_removals(state, desired, scope, output_roots)
+    removals = stale_removals(state, desired, scope, output_roots, kinds)
     reconcile(items, removals, state, args.force)
     save_state(state)
     return 0

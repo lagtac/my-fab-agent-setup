@@ -110,6 +110,7 @@ def build_plan(
     scope: Scope,
     output_roots: dict[str, Path],
     mode: InstallMode,
+    selected_kinds: set[ArtifactKind],
 ) -> list[PlanItem]:
     items: list[PlanItem] = []
     seen: dict[str, PlanItem] = {}
@@ -132,47 +133,50 @@ def build_plan(
         manifest = manifests[harness]
         output_root = output_roots[harness]
 
-        rules = composed[ArtifactKind.RULES]
-        if rules:
-            rel = layout_path(manifest, scope, ArtifactKind.RULES)
-            if rel is None:
-                raise FabError(f"harness {harness} does not support rules")
-            sources = [resolve_path(entry, modules_prefix) for entry in rules]
-            for source in sources:
-                _require_source(source, "module", allow_dir=False)
-            content = render_rules(sources).encode("utf-8")
-            add(
-                PlanItem(
-                    harness,
-                    scope,
-                    ArtifactKind.RULES,
-                    InstallMode.COPY,
-                    PlanAction.INSTALL,
-                    output_root / rel,
-                    None,
-                    content,
-                )
-            )
-        else:
-            # Empty rules still reconcile the instruction file so the region is
-            # stripped. The strip action is distinct from a file-granular stale
-            # removal.
-            rel = layout_path(manifest, scope, ArtifactKind.RULES)
-            if rel is not None:
+        if ArtifactKind.RULES in selected_kinds:
+            rules = composed[ArtifactKind.RULES]
+            if rules:
+                rel = layout_path(manifest, scope, ArtifactKind.RULES)
+                if rel is None:
+                    raise FabError(f"harness {harness} does not support rules")
+                sources = [resolve_path(entry, modules_prefix) for entry in rules]
+                for source in sources:
+                    _require_source(source, "module", allow_dir=False)
+                content = render_rules(sources).encode("utf-8")
                 add(
                     PlanItem(
                         harness,
                         scope,
                         ArtifactKind.RULES,
                         InstallMode.COPY,
-                        PlanAction.STRIP,
+                        PlanAction.INSTALL,
                         output_root / rel,
                         None,
-                        None,
+                        content,
                     )
                 )
+            else:
+                # Empty rules still reconcile the instruction file so the region is
+                # stripped. The strip action is distinct from a file-granular stale
+                # removal.
+                rel = layout_path(manifest, scope, ArtifactKind.RULES)
+                if rel is not None:
+                    add(
+                        PlanItem(
+                            harness,
+                            scope,
+                            ArtifactKind.RULES,
+                            InstallMode.COPY,
+                            PlanAction.STRIP,
+                            output_root / rel,
+                            None,
+                            None,
+                        )
+                    )
 
         for kind in (ArtifactKind.AGENTS, ArtifactKind.COMMANDS, ArtifactKind.SKILLS):
+            if kind not in selected_kinds:
+                continue
             entries = composed[kind]
             if not entries:
                 continue
@@ -196,7 +200,7 @@ def build_plan(
                     )
                 )
 
-        selected = (assets or {}).get(harness)
+        selected = (assets or {}).get(harness) if ArtifactKind.ASSETS in selected_kinds else None
         if selected:
             rel = layout_path(manifest, scope, ArtifactKind.ASSETS)
             if rel is None:
@@ -501,10 +505,17 @@ def stale_removals(
     desired_keys: set[Path],
     scope: Scope,
     output_roots: dict[str, Path],
+    selected_kinds: set[ArtifactKind],
 ) -> list[Path]:
+    full_selection = selected_kinds == set(ArtifactKind)
     removals: list[Path] = []
     for target, record in state.records.items():
         if record.scope != scope:
+            continue
+        if record.kind is None:
+            if not full_selection:
+                continue
+        elif record.kind not in selected_kinds:
             continue
         root = output_roots.get(record.harness)
         if root is None:

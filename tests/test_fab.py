@@ -67,6 +67,14 @@ CLAUDE_MANIFEST = {
 
 LIST_KEYS = ("rules", "agents", "commands", "skills", "profiles")
 
+KIND_OUTPUT_PATHS = {
+    "rules": "AGENTS.md",
+    "agents": ".opencode/agents/reviewer.md",
+    "commands": ".opencode/commands/commit.md",
+    "skills": ".opencode/skills/alpha/SKILL.md",
+    "assets": ".opencode/opencode.json",
+}
+
 
 def fab_toml(
     lists: dict[str, list[str]] | None = None,
@@ -88,6 +96,19 @@ def fab_toml(
         for key, value in assets.items():
             parts.append(f"{key} = {json.dumps(value)}\n")
     return "".join(parts)
+
+
+def all_kinds_fab_toml() -> str:
+    return fab_toml(
+        lists={
+            "rules": ["rules/core/identity.md"],
+            "agents": ["agents/reviewer.md"],
+            "commands": ["commands/commit.md"],
+            "skills": ["skills/alpha/"],
+        },
+        config={"modules_prefix": "modules"},
+        assets={"opencode": ["opencode.json"]},
+    )
 
 
 def write(path: Path, content: str) -> None:
@@ -546,6 +567,86 @@ class KindsTest(unittest.TestCase):
             self.assertFalse((w.project / "AGENTS.md").exists())
 
 
+class KindSelectionTest(unittest.TestCase):
+    def test_each_specific_flag_selects_only_its_kind(self) -> None:
+        flags = {
+            "--rules": "rules",
+            "--agents": "agents",
+            "--commands": "commands",
+            "--skills": "skills",
+            "--assets": "assets",
+        }
+        for flag, kind in flags.items():
+            with self.subTest(flag=flag), WorkTree() as w:
+                w.profile(all_kinds_fab_toml())
+                result = w.run("--harness", "opencode", "install", flag)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                for other, rel in KIND_OUTPUT_PATHS.items():
+                    path = w.project / rel
+                    if other == kind:
+                        self.assertTrue(path.exists(), rel)
+                    else:
+                        self.assertFalse(path.exists(), rel)
+                state = json.loads((w.state_home / "fab" / "state.json").read_text())
+                kinds = {record["kind"] for record in state["records"].values()}
+                self.assertEqual(kinds, {kind})
+
+    def test_specific_flags_combine_as_union(self) -> None:
+        with WorkTree() as w:
+            w.profile(all_kinds_fab_toml())
+            result = w.run("--harness", "opencode", "install", "--rules", "--skills")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((w.project / KIND_OUTPUT_PATHS["rules"]).is_file())
+            self.assertTrue((w.project / KIND_OUTPUT_PATHS["skills"]).is_file())
+            for kind in ("agents", "commands", "assets"):
+                self.assertFalse((w.project / KIND_OUTPUT_PATHS[kind]).exists())
+            state = json.loads((w.state_home / "fab" / "state.json").read_text())
+            kinds = {record["kind"] for record in state["records"].values()}
+            self.assertEqual(kinds, {"rules", "skills"})
+
+    def test_all_with_any_specific_flag_is_usage_error(self) -> None:
+        for flag in ("--rules", "--agents", "--commands", "--skills", "--assets"):
+            with self.subTest(flag=flag), WorkTree() as w:
+                w.profile(all_kinds_fab_toml())
+                result = w.run("--harness", "opencode", "install", "--all", flag)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn("usage", result.stderr.lower())
+                self.assertFalse((w.project / "AGENTS.md").exists())
+                self.assertFalse((w.project / ".opencode").exists())
+
+    def test_no_kind_flag_equals_all(self) -> None:
+        with WorkTree() as w:
+            w.profile(all_kinds_fab_toml())
+            first = w.run("--harness", "opencode", "install")
+            self.assertEqual(first.returncode, 0, first.stderr)
+            for rel in KIND_OUTPUT_PATHS.values():
+                self.assertTrue((w.project / rel).exists(), rel)
+            state_file = w.state_home / "fab" / "state.json"
+            first_state = state_file.read_text(encoding="utf-8")
+
+            second = w.run("--harness", "opencode", "install", "--all")
+            self.assertEqual(second.returncode, 0, second.stderr)
+            self.assertEqual(state_file.read_text(encoding="utf-8"), first_state)
+            kinds = {record["kind"] for record in json.loads(first_state)["records"].values()}
+            self.assertEqual(kinds, set(KIND_OUTPUT_PATHS))
+
+    def test_profiles_is_not_a_kind_flag(self) -> None:
+        with WorkTree() as w:
+            w.profile(all_kinds_fab_toml())
+            result = w.run("--harness", "opencode", "install", "--profiles")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("--profiles", result.stderr)
+            self.assertFalse((w.project / "AGENTS.md").exists())
+
+    def test_kind_flag_is_accepted_before_subcommand(self) -> None:
+        with WorkTree() as w:
+            w.profile(all_kinds_fab_toml())
+            result = w.run("--harness", "opencode", "--rules", "install")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((w.project / "AGENTS.md").is_file())
+            self.assertFalse((w.project / ".opencode").exists())
+
+
 class ScopeTest(unittest.TestCase):
     def test_global_scope_installs_to_global_root(self) -> None:
         with WorkTree() as w:
@@ -889,6 +990,177 @@ class ReconcileTest(unittest.TestCase):
             self.assertFalse((w.project / ".opencode" / "agents" / "reviewer.md").exists())
 
 
+class PartialReconciliationTest(unittest.TestCase):
+    def test_unselected_kinds_are_untouched_and_not_validated(self) -> None:
+        with WorkTree() as w:
+            w.profile(all_kinds_fab_toml())
+            first = w.run("--harness", "opencode", "install")
+            self.assertEqual(first.returncode, 0, first.stderr)
+            state_file = w.state_home / "fab" / "state.json"
+            before = json.loads(state_file.read_text(encoding="utf-8"))["records"]
+            for kind in ("rules", "agents", "commands", "assets"):
+                write(w.project / KIND_OUTPUT_PATHS[kind], f"hand edit {kind}\n")
+
+            w.profile(
+                fab_toml(
+                    lists={
+                        "rules": ["rules/core/nope.md"],
+                        "agents": ["agents/nope.md"],
+                        "commands": ["commands/nope.md"],
+                        "skills": ["skills/alpha/"],
+                    },
+                    config={"modules_prefix": "modules"},
+                    assets={"opencode": ["nope.json"]},
+                )
+            )
+            result = w.run("--harness", "opencode", "install", "--skills")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            for kind in ("rules", "agents", "commands", "assets"):
+                self.assertEqual(
+                    (w.project / KIND_OUTPUT_PATHS[kind]).read_text(encoding="utf-8"),
+                    f"hand edit {kind}\n",
+                )
+            after = json.loads(state_file.read_text(encoding="utf-8"))["records"]
+            for path, record in before.items():
+                if record["kind"] != "skills":
+                    self.assertEqual(after[path], record)
+
+    def test_stale_target_of_selected_kind_is_removed_only(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={
+                        "rules": ["rules/core/identity.md"],
+                        "skills": ["skills/alpha/", "skills/beta/"],
+                    },
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            first = w.run("--harness", "opencode", "install")
+            self.assertEqual(first.returncode, 0, first.stderr)
+            beta = w.project / ".opencode" / "skills" / "beta"
+            rules_target = w.project / "AGENTS.md"
+            self.assertTrue(beta.exists())
+
+            w.profile(
+                fab_toml(
+                    lists={"rules": [], "skills": ["skills/alpha/"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            second = w.run("--harness", "opencode", "install", "--skills")
+            self.assertEqual(second.returncode, 0, second.stderr)
+            self.assertFalse(beta.exists())
+            self.assertTrue((w.project / ".opencode" / "skills" / "alpha").exists())
+            self.assertTrue(rules_target.is_file())
+            records = json.loads((w.state_home / "fab" / "state.json").read_text(encoding="utf-8"))[
+                "records"
+            ]
+            self.assertIn(str(rules_target), records)
+            self.assertNotIn(str(beta), records)
+
+    def test_rules_flag_replaces_region_and_preserves_prose(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={
+                        "rules": ["rules/core/identity.md"],
+                        "skills": ["skills/alpha/"],
+                    },
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            first = w.run("--harness", "opencode", "install", "--rules")
+            self.assertEqual(first.returncode, 0, first.stderr)
+            self.assertFalse((w.project / ".opencode").exists())
+            target = w.project / "AGENTS.md"
+            prose_before = "# Intro\n\nHand-written orientation.\n\n"
+            prose_after = "\n# Footer\n\nMore prose.\n"
+            target.write_text(prose_before + target.read_text() + prose_after)
+
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/plan.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            second = w.run("--harness", "opencode", "install", "--rules")
+            self.assertEqual(second.returncode, 0, second.stderr)
+            text = target.read_text(encoding="utf-8")
+            self.assertTrue(text.startswith(prose_before))
+            self.assertTrue(text.endswith(prose_after))
+            self.assertIn("# Plan", text)
+            self.assertNotIn("# Identity", text)
+
+    def test_rules_flag_strips_region_when_rules_empty(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            first = w.run("--harness", "opencode", "install", "--rules")
+            self.assertEqual(first.returncode, 0, first.stderr)
+            target = w.project / "AGENTS.md"
+            prose = "# Intro\n\nHand-written orientation.\n\n"
+            target.write_text(prose + target.read_text())
+
+            w.profile(fab_toml(lists={"rules": []}, config={"modules_prefix": "modules"}))
+            second = w.run("--harness", "opencode", "install", "--rules")
+            self.assertEqual(second.returncode, 0, second.stderr)
+            self.assertEqual(target.read_text(encoding="utf-8"), prose)
+
+    def test_rules_flag_removes_region_only_file_when_rules_empty(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            first = w.run("--harness", "opencode", "install", "--rules")
+            self.assertEqual(first.returncode, 0, first.stderr)
+            target = w.project / "AGENTS.md"
+            self.assertTrue(target.is_file())
+
+            w.profile(fab_toml(lists={"rules": []}, config={"modules_prefix": "modules"}))
+            second = w.run("--harness", "opencode", "install", "--rules")
+            self.assertEqual(second.returncode, 0, second.stderr)
+            self.assertFalse(target.exists())
+
+    def test_assets_install_only_for_selected_harnesses(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    config={"modules_prefix": "modules"},
+                    assets={
+                        "opencode": ["opencode.json"],
+                        "claude": ["CLAUDE.md"],
+                    },
+                )
+            )
+            first = w.run("--harness", "opencode", "install", "--assets")
+            self.assertEqual(first.returncode, 0, first.stderr)
+            self.assertTrue((w.project / ".opencode" / "opencode.json").is_file())
+            self.assertFalse((w.project / ".claude" / "CLAUDE.md").exists())
+            records = json.loads((w.state_home / "fab" / "state.json").read_text(encoding="utf-8"))[
+                "records"
+            ]
+            self.assertTrue(all(record["harness"] == "opencode" for record in records.values()))
+
+            second = w.run(
+                "--harness",
+                "opencode",
+                "--harness",
+                "claude",
+                "install",
+                "--assets",
+            )
+            self.assertEqual(second.returncode, 0, second.stderr)
+            self.assertTrue((w.project / ".claude" / "CLAUDE.md").is_file())
+
+
 class StateValidationTest(unittest.TestCase):
     def test_unknown_top_level_key_is_corrupt_state(self) -> None:
         with WorkTree() as w:
@@ -1074,6 +1346,106 @@ class StateValidationTest(unittest.TestCase):
             self.assertEqual(
                 records[str(w.project / ".opencode" / "opencode.json")]["kind"], "assets"
             )
+
+
+class LegacyKindStateTest(unittest.TestCase):
+    def _strip_kinds(self, w: WorkTree) -> Path:
+        state_file = w.state_home / "fab" / "state.json"
+        state = json.loads(state_file.read_text(encoding="utf-8"))
+        for record in state["records"].values():
+            record.pop("kind", None)
+        state_file.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
+        return state_file
+
+    def test_legacy_stale_record_survives_partial_selection(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={
+                        "rules": ["rules/core/identity.md"],
+                        "skills": ["skills/alpha/", "skills/beta/"],
+                    },
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            first = w.run("--harness", "opencode", "install")
+            self.assertEqual(first.returncode, 0, first.stderr)
+            state_file = self._strip_kinds(w)
+            beta = w.project / ".opencode" / "skills" / "beta"
+            alpha = w.project / ".opencode" / "skills" / "alpha"
+            rules_target = w.project / "AGENTS.md"
+
+            w.profile(
+                fab_toml(
+                    lists={
+                        "rules": ["rules/core/identity.md"],
+                        "skills": ["skills/alpha/"],
+                    },
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            second = w.run("--harness", "opencode", "install", "--skills")
+            self.assertEqual(second.returncode, 0, second.stderr)
+            self.assertTrue(beta.exists())
+            self.assertTrue(alpha.exists())
+            self.assertTrue(rules_target.is_file())
+            records = json.loads(state_file.read_text(encoding="utf-8"))["records"]
+            self.assertNotIn("kind", records[str(beta)])
+            self.assertNotIn("kind", records[str(rules_target)])
+            self.assertEqual(records[str(alpha)]["kind"], "skills")
+
+    def test_legacy_stale_record_is_removed_under_full_selection(self) -> None:
+        for args in ((), ("--all",)):
+            with self.subTest(args=args), WorkTree() as w:
+                w.profile(
+                    fab_toml(
+                        lists={
+                            "rules": ["rules/core/identity.md"],
+                            "skills": ["skills/alpha/", "skills/beta/"],
+                        },
+                        config={"modules_prefix": "modules"},
+                    )
+                )
+                first = w.run("--harness", "opencode", "install")
+                self.assertEqual(first.returncode, 0, first.stderr)
+                state_file = self._strip_kinds(w)
+                beta = w.project / ".opencode" / "skills" / "beta"
+                alpha = w.project / ".opencode" / "skills" / "alpha"
+
+                w.profile(
+                    fab_toml(
+                        lists={
+                            "rules": ["rules/core/identity.md"],
+                            "skills": ["skills/alpha/"],
+                        },
+                        config={"modules_prefix": "modules"},
+                    )
+                )
+                second = w.run("--harness", "opencode", "install", *args)
+                self.assertEqual(second.returncode, 0, second.stderr)
+                self.assertFalse(beta.exists())
+                self.assertTrue(alpha.exists())
+                records = json.loads(state_file.read_text(encoding="utf-8"))["records"]
+                self.assertNotIn(str(beta), records)
+                self.assertEqual(records[str(alpha)]["kind"], "skills")
+
+    def test_reinstalling_legacy_target_records_its_kind(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            first = w.run("--harness", "opencode", "install")
+            self.assertEqual(first.returncode, 0, first.stderr)
+            state_file = self._strip_kinds(w)
+            target = w.project / "AGENTS.md"
+
+            second = w.run("--harness", "opencode", "install", "--rules")
+            self.assertEqual(second.returncode, 0, second.stderr)
+            records = json.loads(state_file.read_text(encoding="utf-8"))["records"]
+            self.assertEqual(records[str(target)]["kind"], "rules")
 
 
 class ReadFailureTest(unittest.TestCase):

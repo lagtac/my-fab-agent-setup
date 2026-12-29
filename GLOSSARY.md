@@ -73,6 +73,12 @@ _Avoid_: client, platform
 The manifest and layout that map **artifacts** onto one **harness**.
 _Avoid_: driver, plugin
 
+**Kind selection**:
+Choosing which artifact kinds a fab run synchronizes — rules, agents,
+commands, skills, assets, or all of them. A partial selection leaves the other
+kinds untouched, including their installed files and install records.
+_Avoid_: profile selection, filter
+
 ## Rules
 
 **Rule**:

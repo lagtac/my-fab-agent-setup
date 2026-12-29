@@ -90,6 +90,23 @@ claude   = []
 Only the entries for harnesses selected with `--harness` are validated and
 installed; entries for other harnesses are ignored.
 
+## Install kind selection
+
+`install` accepts boolean kind flags: `--rules`, `--agents`, `--commands`,
+`--skills`, and `--assets`. Specific flags combine as a union. `--all` selects
+every kind and is mutually exclusive with the specific flags (a usage error,
+exit 2). Passing no kind flag is equivalent to `--all`. There is no
+`--profiles` kind: a profile is a composition input, not an installed artifact
+kind.
+
+A run synchronizes only the selected kinds. Selected kinds are fully
+reconciled, including removal of stale targets of those kinds; unselected
+kinds' installed files, state records, and module validation are left
+untouched. Install state records each target's kind. Legacy records written
+before kind tracking are excluded from stale removal during partial selection,
+remain eligible under a full selection, and gain a kind when their target is
+reinstalled.
+
 ## Layering and merging
 
 Fab files stack as layers. With `--config FILE`, that file is the base layer

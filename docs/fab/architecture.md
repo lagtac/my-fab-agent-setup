@@ -90,9 +90,10 @@ flowchart TB
     compose["compose<br/>resolve profile refs, dedupe"]
     composed["ordered per-kind lists<br/>rules · agents · commands · skills"]
     manifests["harness manifests<br/>_harnesses/{harness}/fab.json"]
+    kinds["kind selection<br/>--rules · --agents · --commands<br/>--skills · --assets · --all"]
     plan["build_plan"]
     items["list[PlanItem]"]
-    state["state.json"]
+    state["state.json<br/>records carry kind"]
     load["load_state"]
     stale["stale_removals"]
     reconcile["reconcile<br/>validate + install"]
@@ -101,6 +102,8 @@ flowchart TB
 
     cfg --> merge --> doc --> compose --> composed --> plan
     manifests --> plan
+    kinds --> plan
+    kinds --> stale
     plan --> items --> reconcile
     state --> load --> stale --> reconcile
     reconcile --> output
@@ -116,3 +119,12 @@ manifests into concrete `PlanItem`s. The bottom path is the reconciliation
 loop: `load_state` + `stale_removals` compute what to delete, `reconcile`
 validates every conflict before mutating anything, then links/copies into the
 output layout and writes the new state.
+
+Kind selection (`--rules`, `--agents`, `--commands`, `--skills`, `--assets`,
+or `--all`) feeds both `build_plan` and `stale_removals`, so only selected
+kinds are validated, planned, installed, and cleaned up. Unselected kinds'
+outputs and state records are untouched. State records carry each target's
+artifact kind; legacy records without a kind are excluded from stale removal
+under a partial selection but remain eligible under a full selection and gain a
+kind when their target is reinstalled. `--all` combined with a specific kind
+flag is a usage error, and no kind flag behaves like `--all`.

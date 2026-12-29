@@ -15,8 +15,11 @@ OpenCode and Claude Code expect.
 - `src/fab/` is the `fab` CLI (stdlib-only Python, ≥ 3.11). It merges config
   layers, resolves profile references, composes rules into one instruction file
   per harness, and installs (copy by default, `--link` for non-rule artifacts)
-  the selected artifacts into the
-  chosen harnesses, reconciling against recorded install state.
+  the selected artifacts into the chosen harnesses, reconciling against
+  recorded install state. `--rules`, `--agents`, `--commands`, `--skills`,
+  `--assets`, and `--all` limit a run to selected artifact kinds; unselected
+  kinds and their state records stay untouched, and legacy state records
+  without a recorded kind are left alone during partial runs.
 - `src/config/fab.conf.toml` is the canonical global config, symlinkable to
   `~/.config/fab/`.
 

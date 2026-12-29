@@ -71,6 +71,25 @@ when `--scope global` runs from a directory with a `fab.toml`, that project
 config is still layered into the global install, so pass `--config` (for
 example `--config ~/.config/fab/fab.conf.toml`) or run outside the project.
 
+## Kind selection
+
+`install` accepts boolean kind flags: `--rules`, `--agents`, `--commands`,
+`--skills`, and `--assets`. Multiple specific flags combine as a union.
+`--all` selects every kind and cannot be combined with a specific flag (a usage
+error, exit 2); omitting every kind flag is equivalent to `--all`. There is no
+`--profiles` kind.
+
+A partial run synchronizes only the selected kinds. Unselected kinds'
+installed files, state records, and validation are untouched, and stale cleanup
+considers only selected kinds. Selected kinds reconcile as usual, including the
+rules region replace and empty-rules strip behavior and assets limited to the
+selected harnesses.
+
+Install state records each target's kind. Legacy records from older fab
+versions have no recorded kind: they are excluded from stale removal during a
+partial selection, remain eligible under a full selection (`--all` or no kind
+flag), and gain a kind when their target is reinstalled or updated.
+
 ## Reconciling
 
 `fab` records what it installs under `~/.local/state/fab/`. Reruns update owned

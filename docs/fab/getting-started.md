@@ -93,6 +93,21 @@ that file, so hand-authored notes you add outside it survive each run. Add
 `agents`, `commands`, `skills`, or `[assets]` to a profile to install those
 kinds too.
 
+To refresh only one kind of artifact, pass its kind flag: `--rules`,
+`--agents`, `--commands`, `--skills`, or `--assets`. Specific flags combine as
+a union, `--all` selects every kind and cannot be combined with a specific
+flag, and omitting all kind flags is equivalent to `--all`:
+
+```sh
+fab --harness opencode install --skills
+```
+
+A partial run leaves unselected kinds' installed files, state records, and
+validation untouched; stale cleanup removes only stale targets of the selected
+kinds. Legacy install records from older fab versions have no recorded kind:
+they are skipped during partial cleanup, stay eligible under a full selection
+(`--all` or no kind flag), and gain a kind when their target is reinstalled.
+
 ## 5. Install into a project
 
 Inside a project, `fab` runs in project scope by default (output `.`). A
