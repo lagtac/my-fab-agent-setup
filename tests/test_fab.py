@@ -780,6 +780,23 @@ class StateValidationTest(unittest.TestCase):
             self.assertIn(str(state_file), result.stderr)
             self.assertEqual(target.read_bytes(), original)
 
+    def test_invalid_kind_is_corrupt_state_and_mutates_nothing(self) -> None:
+        with WorkTree() as w:
+            target = w.project / "AGENTS.md"
+            first = w.install_rules()
+            self.assertEqual(first.returncode, 0, first.stderr)
+            original = target.read_bytes()
+            state_file = w.state_home / "fab" / "state.json"
+            state = json.loads(state_file.read_text(encoding="utf-8"))
+            state["records"][str(target)]["kind"] = "bogus"
+            write(state_file, json.dumps(state, indent=2, sort_keys=True) + "\n")
+
+            result = w.install_rules("rules/core/plan.md")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("corrupt install state", result.stderr)
+            self.assertIn(str(state_file), result.stderr)
+            self.assertEqual(target.read_bytes(), original)
+
     def test_wrong_field_type_is_corrupt_state_and_mutates_nothing(self) -> None:
         with WorkTree() as w:
             target = w.project / "AGENTS.md"
@@ -872,13 +889,20 @@ class StateValidationTest(unittest.TestCase):
             self.assertIn(REGION_START, target.read_text(encoding="utf-8"))
             saved = json.loads(state_file.read_text(encoding="utf-8"))
             self.assertTrue(saved["records"][str(target)]["region"])
+            self.assertEqual(saved["records"][str(target)]["kind"], "rules")
 
     def test_state_json_keeps_keys_shape_and_sorted_order(self) -> None:
         with WorkTree() as w:
             w.profile(
                 fab_toml(
-                    lists={"rules": ["rules/core/identity.md"], "agents": ["agents/reviewer.md"]},
+                    lists={
+                        "rules": ["rules/core/identity.md"],
+                        "agents": ["agents/reviewer.md"],
+                        "commands": ["commands/commit.md"],
+                        "skills": ["skills/alpha/"],
+                    },
                     config={"modules_prefix": "modules"},
+                    assets={"opencode": ["opencode.json"]},
                 )
             )
             result = w.run("--harness", "opencode", "install")
@@ -887,17 +911,31 @@ class StateValidationTest(unittest.TestCase):
             text = state_file.read_text(encoding="utf-8")
             state = json.loads(text)
             self.assertEqual(text, json.dumps(state, indent=2, sort_keys=True) + "\n")
-            rules_record = state["records"][str(w.project / "AGENTS.md")]
+            self.assertEqual(set(state), {"records"})
+            records = state["records"]
+            rules_record = records[str(w.project / "AGENTS.md")]
             self.assertEqual(
                 list(rules_record.keys()),
-                ["fingerprint", "harness", "mode", "region", "scope", "source", "target"],
+                ["fingerprint", "harness", "kind", "mode", "region", "scope", "source", "target"],
             )
             self.assertIsNone(rules_record["source"])
             self.assertTrue(rules_record["region"])
-            agent_record = state["records"][str(w.project / ".opencode" / "agents" / "reviewer.md")]
+            self.assertEqual(rules_record["kind"], "rules")
+            agent_record = records[str(w.project / ".opencode" / "agents" / "reviewer.md")]
             self.assertEqual(
                 list(agent_record.keys()),
-                ["fingerprint", "harness", "mode", "scope", "source", "target"],
+                ["fingerprint", "harness", "kind", "mode", "scope", "source", "target"],
+            )
+            self.assertEqual(agent_record["kind"], "agents")
+            self.assertEqual(
+                records[str(w.project / ".opencode" / "commands" / "commit.md")]["kind"],
+                "commands",
+            )
+            self.assertEqual(
+                records[str(w.project / ".opencode" / "skills" / "alpha")]["kind"], "skills"
+            )
+            self.assertEqual(
+                records[str(w.project / ".opencode" / "opencode.json")]["kind"], "assets"
             )
 
 

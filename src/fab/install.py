@@ -231,9 +231,9 @@ def state_path() -> Path:
 
 
 STATE_RECORD_FIELDS = frozenset(
-    {"target", "scope", "harness", "mode", "source", "fingerprint", "region"}
+    {"target", "scope", "harness", "kind", "mode", "source", "fingerprint", "region"}
 )
-STATE_RECORD_REQUIRED = STATE_RECORD_FIELDS - {"region"}
+STATE_RECORD_REQUIRED = STATE_RECORD_FIELDS - {"kind", "region"}
 
 
 def _corrupt_state(state_path: Path) -> FabError:
@@ -249,6 +249,7 @@ class StateRecord:
     source: Path | None
     fingerprint: str
     region: bool = False
+    kind: ArtifactKind | None = None
 
     def to_mapping(self) -> dict[str, object]:
         mapping: dict[str, object] = {
@@ -259,6 +260,8 @@ class StateRecord:
             "source": str(self.source) if self.source is not None else None,
             "fingerprint": self.fingerprint,
         }
+        if self.kind is not None:
+            mapping["kind"] = self.kind.value
         if self.region:
             mapping["region"] = True
         return mapping
@@ -277,6 +280,15 @@ class StateRecord:
         scope_raw = data["scope"]
         mode_raw = data["mode"]
         region = data.get("region", False)
+        kind: ArtifactKind | None = None
+        if "kind" in data:
+            kind_raw = data["kind"]
+            if not isinstance(kind_raw, str):
+                raise _corrupt_state(state_path)
+            try:
+                kind = ArtifactKind(kind_raw)
+            except ValueError:
+                raise _corrupt_state(state_path) from None
         if (
             not isinstance(target, str)
             or not isinstance(harness, str)
@@ -300,6 +312,7 @@ class StateRecord:
             source=Path(source) if source is not None else None,
             fingerprint=fingerprint,
             region=region,
+            kind=kind,
         )
 
 
@@ -531,6 +544,7 @@ def reconcile(
             source=item.source,
             fingerprint=target_fingerprint(item),
             region=item.kind == ArtifactKind.RULES,
+            kind=item.kind,
         )
     for target in removals:
         record = state.records.pop(target)
