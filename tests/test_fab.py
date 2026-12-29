@@ -718,6 +718,148 @@ class ReconcileTest(unittest.TestCase):
             self.assertFalse((w.project / ".opencode" / "agents" / "reviewer.md").exists())
 
 
+class StateValidationTest(unittest.TestCase):
+    def _install_rules(self, w: WorkTree, rule: str = "rules/core/identity.md"):
+        w.profile(
+            fab_toml(
+                lists={"rules": [rule]},
+                config={"modules_prefix": "modules"},
+            )
+        )
+        return w.run("--harness", "opencode", "install")
+
+    def test_unknown_top_level_key_is_corrupt_state(self) -> None:
+        with WorkTree() as w:
+            state_file = w.state_home / "fab" / "state.json"
+            write(state_file, json.dumps({"records": {}, "extra": True}) + "\n")
+            result = self._install_rules(w)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("corrupt install state", result.stderr)
+            self.assertIn(str(state_file), result.stderr)
+            self.assertFalse((w.project / "AGENTS.md").exists())
+
+    def test_unknown_record_key_is_corrupt_state_and_mutates_nothing(self) -> None:
+        with WorkTree() as w:
+            target = w.project / "AGENTS.md"
+            first = self._install_rules(w)
+            self.assertEqual(first.returncode, 0, first.stderr)
+            original = target.read_bytes()
+            state_file = w.state_home / "fab" / "state.json"
+            state = json.loads(state_file.read_text(encoding="utf-8"))
+            state["records"][str(target)]["extra"] = True
+            write(state_file, json.dumps(state, indent=2, sort_keys=True) + "\n")
+
+            result = self._install_rules(w, "rules/core/plan.md")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("corrupt install state", result.stderr)
+            self.assertIn(str(state_file), result.stderr)
+            self.assertEqual(target.read_bytes(), original)
+
+    def test_wrong_field_type_is_corrupt_state_and_mutates_nothing(self) -> None:
+        with WorkTree() as w:
+            target = w.project / "AGENTS.md"
+            first = self._install_rules(w)
+            self.assertEqual(first.returncode, 0, first.stderr)
+            original = target.read_bytes()
+            state_file = w.state_home / "fab" / "state.json"
+            state = json.loads(state_file.read_text(encoding="utf-8"))
+            state["records"][str(target)]["fingerprint"] = 123
+            write(state_file, json.dumps(state, indent=2, sort_keys=True) + "\n")
+
+            result = self._install_rules(w, "rules/core/plan.md")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("corrupt install state", result.stderr)
+            self.assertIn(str(state_file), result.stderr)
+            self.assertEqual(target.read_bytes(), original)
+
+    def test_missing_required_field_is_corrupt_state_and_mutates_nothing(self) -> None:
+        with WorkTree() as w:
+            target = w.project / "AGENTS.md"
+            prose = "# Intro\n"
+            write(target, prose)
+            state_file = w.state_home / "fab" / "state.json"
+            state = {
+                "records": {
+                    str(target): {
+                        "target": str(target),
+                        "scope": "project",
+                        "harness": "opencode",
+                        "mode": "copy",
+                        "source": None,
+                    }
+                }
+            }
+            write(state_file, json.dumps(state, indent=2, sort_keys=True) + "\n")
+
+            result = self._install_rules(w)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("corrupt install state", result.stderr)
+            self.assertIn(str(state_file), result.stderr)
+            self.assertEqual(target.read_text(encoding="utf-8"), prose)
+
+    def test_unreadable_state_is_an_error_and_mutates_nothing(self) -> None:
+        with WorkTree() as w:
+            state_file = w.state_home / "fab" / "state.json"
+            state_file.mkdir(parents=True)
+            result = self._install_rules(w)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn(str(state_file), result.stderr)
+            self.assertFalse((w.project / "AGENTS.md").exists())
+
+    def test_legacy_record_without_region_loads(self) -> None:
+        with WorkTree() as w:
+            target = w.project / "AGENTS.md"
+            old = f"{MARKER}\n\n# Identity\n\nIdentity body.\n"
+            write(target, old)
+            state_file = w.state_home / "fab" / "state.json"
+            state = {
+                "records": {
+                    str(target): {
+                        "target": str(target),
+                        "scope": "project",
+                        "harness": "opencode",
+                        "mode": "copy",
+                        "source": None,
+                        "fingerprint": "digest:" + hashlib.sha256(old.encode("utf-8")).hexdigest(),
+                    }
+                }
+            }
+            write(state_file, json.dumps(state, indent=2, sort_keys=True) + "\n")
+
+            result = self._install_rules(w)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(REGION_START, target.read_text(encoding="utf-8"))
+            saved = json.loads(state_file.read_text(encoding="utf-8"))
+            self.assertTrue(saved["records"][str(target)]["region"])
+
+    def test_state_json_keeps_keys_shape_and_sorted_order(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"], "agents": ["agents/reviewer.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            result = w.run("--harness", "opencode", "install")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            state_file = w.state_home / "fab" / "state.json"
+            text = state_file.read_text(encoding="utf-8")
+            state = json.loads(text)
+            self.assertEqual(text, json.dumps(state, indent=2, sort_keys=True) + "\n")
+            rules_record = state["records"][str(w.project / "AGENTS.md")]
+            self.assertEqual(
+                list(rules_record.keys()),
+                ["fingerprint", "harness", "mode", "region", "scope", "source", "target"],
+            )
+            self.assertIsNone(rules_record["source"])
+            self.assertTrue(rules_record["region"])
+            agent_record = state["records"][str(w.project / ".opencode" / "agents" / "reviewer.md")]
+            self.assertEqual(
+                list(agent_record.keys()),
+                ["fingerprint", "harness", "mode", "scope", "source", "target"],
+            )
+
+
 class RulesRegionTest(unittest.TestCase):
     def test_region_body_is_replaced_prose_preserved(self) -> None:
         with WorkTree() as w:

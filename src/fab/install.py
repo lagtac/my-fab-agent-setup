@@ -6,7 +6,7 @@ import hashlib
 import json
 import os
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
@@ -229,28 +229,126 @@ def state_path() -> Path:
     return base / "fab" / "state.json"
 
 
-def load_state() -> dict:
+STATE_RECORD_FIELDS = frozenset(
+    {"target", "scope", "harness", "mode", "source", "fingerprint", "region"}
+)
+STATE_RECORD_REQUIRED = STATE_RECORD_FIELDS - {"region"}
+
+
+@dataclass
+class StateRecord:
+    target: Path
+    scope: Scope
+    harness: str
+    mode: InstallMode
+    source: Path | None
+    fingerprint: str
+    region: bool = False
+
+    def to_mapping(self) -> dict[str, object]:
+        mapping: dict[str, object] = {
+            "target": str(self.target),
+            "scope": self.scope.value,
+            "harness": self.harness,
+            "mode": self.mode.value,
+            "source": str(self.source) if self.source is not None else None,
+            "fingerprint": self.fingerprint,
+        }
+        if self.region:
+            mapping["region"] = True
+        return mapping
+
+    @classmethod
+    def from_mapping(cls, data: object, state_path: Path) -> StateRecord:
+        corrupt = FabError(f"corrupt install state: {state_path}")
+        if not isinstance(data, dict):
+            raise corrupt
+        keys = set(data)
+        if not keys >= STATE_RECORD_REQUIRED or not keys <= STATE_RECORD_FIELDS:
+            raise corrupt
+        target = data["target"]
+        harness = data["harness"]
+        fingerprint = data["fingerprint"]
+        source = data["source"]
+        scope_raw = data["scope"]
+        mode_raw = data["mode"]
+        region = data.get("region", False)
+        if not isinstance(target, str) or not isinstance(harness, str):
+            raise corrupt
+        if not isinstance(fingerprint, str):
+            raise corrupt
+        if source is not None and not isinstance(source, str):
+            raise corrupt
+        if not isinstance(region, bool):
+            raise corrupt
+        if not isinstance(scope_raw, str) or not isinstance(mode_raw, str):
+            raise corrupt
+        try:
+            scope = Scope(scope_raw)
+            mode = InstallMode(mode_raw)
+        except ValueError:
+            raise corrupt from None
+        return cls(
+            target=Path(target),
+            scope=scope,
+            harness=harness,
+            mode=mode,
+            source=Path(source) if source is not None else None,
+            fingerprint=fingerprint,
+            region=region,
+        )
+
+
+@dataclass
+class InstallState:
+    records: dict[Path, StateRecord] = field(default_factory=dict)
+
+    def to_mapping(self) -> dict[str, object]:
+        return {
+            "records": {str(target): record.to_mapping() for target, record in self.records.items()}
+        }
+
+    @classmethod
+    def from_mapping(cls, data: object, state_path: Path) -> InstallState:
+        corrupt = FabError(f"corrupt install state: {state_path}")
+        if not isinstance(data, dict) or set(data) != {"records"}:
+            raise corrupt
+        raw_records = data["records"]
+        if not isinstance(raw_records, dict):
+            raise corrupt
+        records: dict[Path, StateRecord] = {}
+        for key, raw_record in raw_records.items():
+            if not isinstance(key, str):
+                raise corrupt
+            records[Path(key)] = StateRecord.from_mapping(raw_record, state_path)
+        return cls(records=records)
+
+
+def load_state() -> InstallState:
     path = state_path()
     try:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
-        return {"records": {}}
-    except OSError:
-        return {"records": {}}
+        return InstallState()
+    except UnicodeDecodeError as error:
+        raise FabError(f"corrupt install state: {path}") from error
+    except OSError as error:
+        raise FabError(f"cannot read install state {path}: {error}") from error
     try:
         data = json.loads(text)
     except json.JSONDecodeError as error:
         raise FabError(f"corrupt install state: {path}") from error
-    if not isinstance(data, dict) or not isinstance(data.get("records"), dict):
-        raise FabError(f"corrupt install state: {path}")
-    return data
+    return InstallState.from_mapping(data, path)
 
 
-def save_state(state: dict) -> None:
+def save_state(state: InstallState) -> None:
     path = state_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    tmp.write_text(
+        json.dumps(state.to_mapping(), indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
     os.replace(tmp, path)
 
 
@@ -282,7 +380,7 @@ def target_fingerprint(item: PlanItem) -> str:
     return "digest:" + digest_path(item.source)
 
 
-def current_fingerprint(output: Path, mode: str) -> str | None:
+def current_fingerprint(output: Path, mode: InstallMode) -> str | None:
     if mode == InstallMode.LINK:
         if output.is_symlink():
             return "link:" + os.readlink(output)
@@ -362,29 +460,29 @@ def _is_under(target: Path, root: Path) -> bool:
 
 
 def stale_removals(
-    state: dict,
-    desired_keys: set[str],
+    state: InstallState,
+    desired_keys: set[Path],
     scope: Scope,
     output_roots: dict[str, Path],
-) -> list[str]:
-    removals: list[str] = []
-    for key, record in state["records"].items():
-        if record.get("scope") != scope:
+) -> list[Path]:
+    removals: list[Path] = []
+    for target, record in state.records.items():
+        if record.scope != scope:
             continue
-        root = output_roots.get(record.get("harness", ""))
+        root = output_roots.get(record.harness)
         if root is None:
             continue
-        if not _is_under(Path(record["target"]), root):
+        if not _is_under(record.target, root):
             continue
-        if key not in desired_keys:
-            removals.append(key)
+        if target not in desired_keys:
+            removals.append(target)
     return removals
 
 
 def reconcile(
     items: list[PlanItem],
-    removals: list[str],
-    state: dict,
+    removals: list[Path],
+    state: InstallState,
     force: bool,
 ) -> None:
     # Phase 1: validate every conflict before mutating anything.
@@ -393,8 +491,8 @@ def reconcile(
             _check_empty_rules(item, state, force)
             continue
         _check_overwritable(item, state, force)
-    for key in removals:
-        _check_removable(key, state, force)
+    for target in removals:
+        _check_removable(target, state, force)
 
     # Phase 2: mutate.
     for item in items:
@@ -402,25 +500,22 @@ def reconcile(
             _strip_empty_rules(item, state)
             continue
         install_item(item)
-        record = {
-            "target": str(item.output),
-            "scope": item.scope.value,
-            "harness": item.harness,
-            "mode": item.mode.value,
-            "source": str(item.source) if item.source is not None else None,
-            "fingerprint": target_fingerprint(item),
-        }
-        if item.kind == ArtifactKind.RULES:
-            record["region"] = True
-        state["records"][str(item.output)] = record
-    for key in removals:
-        record = state["records"].pop(key)
-        remove_target(Path(record["target"]))
+        state.records[item.output] = StateRecord(
+            target=item.output,
+            scope=item.scope,
+            harness=item.harness,
+            mode=item.mode,
+            source=item.source,
+            fingerprint=target_fingerprint(item),
+            region=item.kind == ArtifactKind.RULES,
+        )
+    for target in removals:
+        record = state.records.pop(target)
+        remove_target(record.target)
 
 
-def _check_overwritable(item: PlanItem, state: dict, force: bool) -> None:
-    key = str(item.output)
-    record = state["records"].get(key)
+def _check_overwritable(item: PlanItem, state: InstallState, force: bool) -> None:
+    record = state.records.get(item.output)
 
     if item.kind == ArtifactKind.RULES:
         # Validate the region structure up front (an input error), before any
@@ -434,73 +529,71 @@ def _check_overwritable(item: PlanItem, state: dict, force: bool) -> None:
             # Missing or unmarked file: a fresh install or an adopt-by-append.
             # The append is non-destructive, so it never needs a refusal.
             return
-        if record is not None and current != record["fingerprint"]:
+        if record is not None and current != record.fingerprint:
             raise FabError(f"refusing to overwrite modified target: {item.output}", exit_code=1)
         return
 
     if force:
         return
     if record is not None:
-        current = current_fingerprint(item.output, record["mode"])
-        if current == record["fingerprint"]:
+        current = current_fingerprint(item.output, record.mode)
+        if current == record.fingerprint:
             return
         raise FabError(f"refusing to overwrite modified target: {item.output}", exit_code=1)
     if os.path.lexists(item.output):
         raise FabError(f"refusing to overwrite unowned target: {item.output}", exit_code=1)
 
 
-def _check_removable(key: str, state: dict, force: bool) -> None:
+def _check_removable(key: Path, state: InstallState, force: bool) -> None:
     if force:
         return
-    record = state["records"].get(key)
+    record = state.records.get(key)
     if record is None:
         return
-    target = Path(record["target"])
-    if current_fingerprint(target, record["mode"]) == record["fingerprint"]:
+    if current_fingerprint(record.target, record.mode) == record.fingerprint:
         return
-    raise FabError(f"refusing to remove modified target: {target}", exit_code=1)
+    raise FabError(f"refusing to remove modified target: {record.target}", exit_code=1)
 
 
-def _check_empty_rules(item: PlanItem, state: dict, force: bool) -> None:
+def _check_empty_rules(item: PlanItem, state: InstallState, force: bool) -> None:
     """Validate an empty-rules target before mutating anything.
 
     A region-owned target strips its region unconditionally, so only its
     well-formedness is checked. A legacy whole-file target keeps the stale
     whole-file removal, which refuses a modified file without ``--force``.
     """
-    record = state["records"].get(str(item.output))
+    record = state.records.get(item.output)
     if record is None:
         return
-    if record.get("region"):
-        path = Path(record["target"])
+    if record.region:
+        path = record.target
         if path.is_file():
             extract_region(path.read_text(encoding="utf-8"), path=path)
         return
-    _check_removable(str(item.output), state, force)
+    _check_removable(item.output, state, force)
 
 
-def _strip_empty_rules(item: PlanItem, state: dict) -> None:
+def _strip_empty_rules(item: PlanItem, state: InstallState) -> None:
     """Remove the rules region, keeping prose; delete the file when none remains.
 
     A legacy (non-region) whole-file target is removed in full. Either way the
     state record is dropped, so a later run with rules restored appends fresh.
     """
-    key = str(item.output)
-    record = state["records"].get(key)
+    record = state.records.get(item.output)
     if record is None:
         return
-    if not record.get("region"):
-        state["records"].pop(key)
-        remove_target(Path(record["target"]))
+    if not record.region:
+        state.records.pop(item.output)
+        remove_target(record.target)
         return
-    path = Path(record["target"])
+    path = record.target
     if not path.is_file():
-        state["records"].pop(key)
+        state.records.pop(item.output)
         return
     text = path.read_text(encoding="utf-8")
     before, _body, after = extract_region(text, path=path)
     remaining = before + after
-    state["records"].pop(key)
+    state.records.pop(item.output)
     if remaining.strip() == "":
         remove_target(path)
     else:

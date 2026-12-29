@@ -152,7 +152,7 @@ def execute(args: argparse.Namespace) -> int:
     )
 
     state = load_state()
-    desired = {str(item.output) for item in items}
+    desired = {item.output for item in items}
     removals = stale_removals(state, desired, scope, output_roots)
     reconcile(items, removals, state, args.force)
     save_state(state)
