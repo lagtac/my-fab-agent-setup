@@ -7,22 +7,39 @@ import json
 import os
 import shutil
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 from .errors import FabError
-from .fabfile import resolve_path
+from .fabfile import ArtifactKind, resolve_path
 from .manifest import Manifest, layout_path
 
 REGION_START = "<!-- fab:rules:start -->"
 REGION_END = "<!-- fab:rules:end -->"
 
 
+class Scope(StrEnum):
+    PROJECT = "project"
+    GLOBAL = "global"
+
+
+class InstallMode(StrEnum):
+    COPY = "copy"
+    LINK = "link"
+
+
+class PlanAction(StrEnum):
+    INSTALL = "install"
+    STRIP = "strip"
+
+
 @dataclass
 class PlanItem:
     harness: str
-    scope: str
-    kind: str
-    mode: str
+    scope: Scope
+    kind: ArtifactKind
+    mode: InstallMode
+    action: PlanAction
     output: Path
     source: Path | None
     content: bytes | None
@@ -89,9 +106,9 @@ def build_plan(
     modules_prefix: Path,
     manifests: dict[str, Manifest],
     harnesses: list[str],
-    scope: str,
+    scope: Scope,
     output_root: Path,
-    mode: str,
+    mode: InstallMode,
 ) -> list[PlanItem]:
     items: list[PlanItem] = []
     seen: dict[str, PlanItem] = {}
@@ -100,7 +117,11 @@ def build_plan(
         key = str(item.output)
         existing = seen.get(key)
         if existing is not None:
-            if existing.source == item.source and existing.content == item.content:
+            if (
+                existing.source == item.source
+                and existing.content == item.content
+                and existing.action == item.action
+            ):
                 return
             raise FabError(f"collision: {key} targets two different sources")
         seen[key] = item
@@ -109,25 +130,47 @@ def build_plan(
     for harness in harnesses:
         manifest = manifests[harness]
 
-        rules = composed["rules"]
+        rules = composed[ArtifactKind.RULES]
         if rules:
-            rel = layout_path(manifest, scope, "rules")
+            rel = layout_path(manifest, scope, ArtifactKind.RULES)
             if rel is None:
                 raise FabError(f"harness {harness} does not support rules")
             sources = [resolve_path(entry, modules_prefix) for entry in rules]
             for source in sources:
                 _require_source(source, "module")
             content = render_rules(sources).encode("utf-8")
-            add(PlanItem(harness, scope, "rules", "copy", output_root / rel, None, content))
+            add(
+                PlanItem(
+                    harness,
+                    scope,
+                    ArtifactKind.RULES,
+                    InstallMode.COPY,
+                    PlanAction.INSTALL,
+                    output_root / rel,
+                    None,
+                    content,
+                )
+            )
         else:
             # Empty rules still reconcile the instruction file so the region is
-            # stripped. content=None marks the strip path, distinct from a
-            # file-granular stale removal.
-            rel = layout_path(manifest, scope, "rules")
+            # stripped. The strip action is distinct from a file-granular stale
+            # removal.
+            rel = layout_path(manifest, scope, ArtifactKind.RULES)
             if rel is not None:
-                add(PlanItem(harness, scope, "rules", "copy", output_root / rel, None, None))
+                add(
+                    PlanItem(
+                        harness,
+                        scope,
+                        ArtifactKind.RULES,
+                        InstallMode.COPY,
+                        PlanAction.STRIP,
+                        output_root / rel,
+                        None,
+                        None,
+                    )
+                )
 
-        for kind in ("agents", "commands", "skills"):
+        for kind in (ArtifactKind.AGENTS, ArtifactKind.COMMANDS, ArtifactKind.SKILLS):
             entries = composed[kind]
             if not entries:
                 continue
@@ -138,11 +181,22 @@ def build_plan(
             for entry in entries:
                 source = resolve_path(entry, modules_prefix)
                 _require_source(source, "module")
-                add(PlanItem(harness, scope, kind, mode, dest_dir / source.name, source, None))
+                add(
+                    PlanItem(
+                        harness,
+                        scope,
+                        kind,
+                        mode,
+                        PlanAction.INSTALL,
+                        dest_dir / source.name,
+                        source,
+                        None,
+                    )
+                )
 
         selected = (assets or {}).get(harness)
         if selected:
-            rel = layout_path(manifest, scope, "assets")
+            rel = layout_path(manifest, scope, ArtifactKind.ASSETS)
             if rel is None:
                 raise FabError(f"harness {harness} does not support assets")
             dest_dir = output_root / rel
@@ -150,7 +204,18 @@ def build_plan(
             for entry in selected:
                 source = resolve_path(entry, assets_base)
                 _require_source(source, "asset")
-                add(PlanItem(harness, scope, "assets", mode, dest_dir / Path(entry), source, None))
+                add(
+                    PlanItem(
+                        harness,
+                        scope,
+                        ArtifactKind.ASSETS,
+                        mode,
+                        PlanAction.INSTALL,
+                        dest_dir / Path(entry),
+                        source,
+                        None,
+                    )
+                )
 
     return items
 
@@ -212,13 +277,13 @@ def target_fingerprint(item: PlanItem) -> str:
         return "digest:" + digest_bytes(item.content)
     if item.source is None:
         raise FabError(f"cannot fingerprint {item.output}: missing source", exit_code=1)
-    if item.mode == "link":
+    if item.mode == InstallMode.LINK:
         return "link:" + str(item.source)
     return "digest:" + digest_path(item.source)
 
 
 def current_fingerprint(output: Path, mode: str) -> str | None:
-    if mode == "link":
+    if mode == InstallMode.LINK:
         if output.is_symlink():
             return "link:" + os.readlink(output)
         return None
@@ -248,7 +313,7 @@ def remove_target(path: Path) -> None:
 def install_item(item: PlanItem) -> None:
     try:
         item.output.parent.mkdir(parents=True, exist_ok=True)
-        if item.kind == "rules":
+        if item.kind == ArtifactKind.RULES:
             _install_region(item)
             return
         source = item.source
@@ -257,7 +322,7 @@ def install_item(item: PlanItem) -> None:
         content = item.content
         if os.path.lexists(item.output):
             remove_target(item.output)
-        if item.mode == "link":
+        if item.mode == InstallMode.LINK:
             item.output.symlink_to(source)
         elif content is not None:
             item.output.write_bytes(content)
@@ -299,7 +364,7 @@ def _is_under(target: Path, root: Path) -> bool:
 def stale_removals(
     state: dict,
     desired_keys: set[str],
-    scope: str,
+    scope: Scope,
     output_roots: dict[str, Path],
 ) -> list[str]:
     removals: list[str] = []
@@ -324,7 +389,7 @@ def reconcile(
 ) -> None:
     # Phase 1: validate every conflict before mutating anything.
     for item in items:
-        if item.kind == "rules" and item.content is None:
+        if item.action == PlanAction.STRIP:
             _check_empty_rules(item, state, force)
             continue
         _check_overwritable(item, state, force)
@@ -333,19 +398,19 @@ def reconcile(
 
     # Phase 2: mutate.
     for item in items:
-        if item.kind == "rules" and item.content is None:
+        if item.action == PlanAction.STRIP:
             _strip_empty_rules(item, state)
             continue
         install_item(item)
         record = {
             "target": str(item.output),
-            "scope": item.scope,
+            "scope": item.scope.value,
             "harness": item.harness,
-            "mode": item.mode,
+            "mode": item.mode.value,
             "source": str(item.source) if item.source is not None else None,
             "fingerprint": target_fingerprint(item),
         }
-        if item.kind == "rules":
+        if item.kind == ArtifactKind.RULES:
             record["region"] = True
         state["records"][str(item.output)] = record
     for key in removals:
@@ -357,7 +422,7 @@ def _check_overwritable(item: PlanItem, state: dict, force: bool) -> None:
     key = str(item.output)
     record = state["records"].get(key)
 
-    if item.kind == "rules":
+    if item.kind == ArtifactKind.RULES:
         # Validate the region structure up front (an input error), before any
         # mutation and even under --force: a malformed region is never
         # silently rewritten. ``current`` is None for a missing or unmarked

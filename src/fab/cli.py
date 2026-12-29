@@ -9,6 +9,8 @@ from pathlib import Path
 from .errors import FabError
 from .fabfile import FabDoc, compose, load_fabfile, merge, resolve_path
 from .install import (
+    InstallMode,
+    Scope,
     build_plan,
     load_state,
     reconcile,
@@ -118,7 +120,8 @@ def execute(args: argparse.Namespace) -> int:
 
     if not args.harnesses:
         raise FabError("at least one --harness is required")
-    if args.scope == "global" and len(args.harnesses) > 1:
+    scope = Scope(args.scope)
+    if scope == Scope.GLOBAL and len(args.harnesses) > 1:
         raise FabError("global scope supports exactly one harness per invocation")
 
     manifests = {}
@@ -129,28 +132,28 @@ def execute(args: argparse.Namespace) -> int:
 
     if args.output:
         output_root = resolve_path(args.output, Path.cwd())
-    elif args.scope == "project":
+    elif scope == Scope.PROJECT:
         output_root = Path.cwd()
     else:
         output_root = resolve_global_root(manifests[args.harnesses[0]])
 
     output_roots = {harness: output_root for harness in args.harnesses}
 
-    mode = "link" if args.link else "copy"
+    mode = InstallMode.LINK if args.link else InstallMode.COPY
     items = build_plan(
         composed,
         effective.assets,
         modules_prefix,
         manifests,
         args.harnesses,
-        args.scope,
+        scope,
         output_root,
         mode,
     )
 
     state = load_state()
     desired = {str(item.output) for item in items}
-    removals = stale_removals(state, desired, args.scope, output_roots)
+    removals = stale_removals(state, desired, scope, output_roots)
     reconcile(items, removals, state, args.force)
     save_state(state)
     return 0

@@ -5,11 +5,26 @@ from __future__ import annotations
 import json
 import tomllib
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 from .errors import FabError
 
-KINDS = ("rules", "agents", "commands", "skills")
+
+class ArtifactKind(StrEnum):
+    RULES = "rules"
+    AGENTS = "agents"
+    COMMANDS = "commands"
+    SKILLS = "skills"
+    ASSETS = "assets"
+
+
+KINDS = (
+    ArtifactKind.RULES,
+    ArtifactKind.AGENTS,
+    ArtifactKind.COMMANDS,
+    ArtifactKind.SKILLS,
+)
 LIST_KEYS = KINDS + ("profiles",)
 
 
@@ -154,7 +169,7 @@ def compose(doc: FabDoc) -> dict[str, list[str]]:
     memo: dict[str, dict[str, list[str]]] = {}
 
     def go(current: FabDoc, stack: list[str]):
-        result = {kind: [] for kind in KINDS}
+        result: dict[str, list[str]] = {str(kind): [] for kind in KINDS}
         for ref in current.profiles or []:
             ref_path = resolve_path(ref, current.base_dir)
             key = str(ref_path)
