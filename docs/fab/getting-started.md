@@ -65,13 +65,16 @@ ln -s ~/workspace/projects/my-fab-agent-setup/src/config/fab.conf.toml \
 ## 4. Install globally
 
 Install the default profile into your harnesses' global layouts. `--scope
-global` targets one harness per run, because each harness has a different
-global root:
+global` installs each selected harness into its own resolved global root, so a
+single run can target both harnesses:
 
 ```sh
-fab --config ~/.config/fab/fab.conf.toml --scope global --harness opencode install
-fab --config ~/.config/fab/fab.conf.toml --scope global --harness claude install
+fab --config ~/.config/fab/fab.conf.toml --scope global \
+    --harness opencode --harness claude install
 ```
+
+`--output DIR` overrides the destination in global scope only when exactly one
+harness is selected; with more than one harness it is an input error.
 
 `--scope global` changes only the destination and layout, not config discovery.
 When `--scope global` runs from a directory containing a `fab.toml` (such as

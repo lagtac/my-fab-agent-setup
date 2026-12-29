@@ -559,13 +559,150 @@ class ScopeTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue((w.home / ".config" / "opencode" / "AGENTS.md").is_file())
 
-    def test_global_scope_rejects_multiple_harnesses(self) -> None:
+    def test_global_scope_supports_multiple_harnesses(self) -> None:
         with WorkTree() as w:
-            w.profile(fab_toml(config={"modules_prefix": "modules"}))
+            w.profile(
+                fab_toml(
+                    lists={
+                        "rules": ["rules/core/identity.md"],
+                        "skills": ["skills/alpha/"],
+                    },
+                    config={"modules_prefix": "modules"},
+                )
+            )
             result = w.run(
                 "--harness", "opencode", "--harness", "claude", "--scope", "global", "install"
             )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            opencode_root = w.home / ".config" / "opencode"
+            claude_root = w.home / ".claude"
+            self.assertTrue((opencode_root / "AGENTS.md").is_file())
+            self.assertTrue((claude_root / "CLAUDE.md").is_file())
+            self.assertTrue((opencode_root / "skills" / "alpha" / "SKILL.md").is_file())
+            self.assertTrue((claude_root / "skills" / "alpha" / "SKILL.md").is_file())
+            self.assertFalse((opencode_root / "CLAUDE.md").exists())
+            self.assertFalse((claude_root / "AGENTS.md").exists())
+
+    def test_global_scope_stale_cleanup_is_per_harness(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"skills": ["skills/alpha/", "skills/beta/"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            first = w.run(
+                "--harness", "opencode", "--harness", "claude", "--scope", "global", "install"
+            )
+            self.assertEqual(first.returncode, 0, first.stderr)
+            opencode_root = w.home / ".config" / "opencode"
+            claude_root = w.home / ".claude"
+            self.assertTrue((opencode_root / "skills" / "beta").exists())
+            self.assertTrue((claude_root / "skills" / "beta").exists())
+
+            w.profile(
+                fab_toml(
+                    lists={"skills": ["skills/alpha/"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            second = w.run(
+                "--harness", "opencode", "--harness", "claude", "--scope", "global", "install"
+            )
+            self.assertEqual(second.returncode, 0, second.stderr)
+            self.assertFalse((opencode_root / "skills" / "beta").exists())
+            self.assertFalse((claude_root / "skills" / "beta").exists())
+            self.assertTrue((opencode_root / "skills" / "alpha").exists())
+            self.assertTrue((claude_root / "skills" / "alpha").exists())
+
+    def test_global_scope_stale_cleanup_leaves_unselected_harness(self) -> None:
+        with WorkTree() as w:
+            w.profile(
+                fab_toml(
+                    lists={"skills": ["skills/alpha/", "skills/beta/"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            first = w.run(
+                "--harness", "opencode", "--harness", "claude", "--scope", "global", "install"
+            )
+            self.assertEqual(first.returncode, 0, first.stderr)
+            opencode_root = w.home / ".config" / "opencode"
+            claude_root = w.home / ".claude"
+
+            w.profile(
+                fab_toml(
+                    lists={"skills": ["skills/alpha/"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            second = w.run("--harness", "opencode", "--scope", "global", "install")
+            self.assertEqual(second.returncode, 0, second.stderr)
+            self.assertFalse((opencode_root / "skills" / "beta").exists())
+            self.assertTrue((claude_root / "skills" / "beta").exists())
+            self.assertTrue((claude_root / "skills" / "alpha").exists())
+
+    def test_global_scope_output_rejects_multiple_harnesses(self) -> None:
+        with WorkTree() as w:
+            out = w.root / "out"
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            result = w.run(
+                "--harness",
+                "opencode",
+                "--harness",
+                "claude",
+                "--scope",
+                "global",
+                "--output",
+                str(out),
+                "install",
+            )
             self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("output", result.stderr)
+            self.assertFalse(out.exists())
+
+    def test_global_scope_output_with_one_harness_overrides_root(self) -> None:
+        with WorkTree() as w:
+            out = w.root / "out"
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            result = w.run(
+                "--harness", "opencode", "--scope", "global", "--output", str(out), "install"
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((out / "AGENTS.md").is_file())
+            self.assertFalse((w.home / ".config" / "opencode" / "AGENTS.md").exists())
+
+    def test_project_scope_output_supports_multiple_harnesses(self) -> None:
+        with WorkTree() as w:
+            out = w.root / "out"
+            w.profile(
+                fab_toml(
+                    lists={"rules": ["rules/core/identity.md"]},
+                    config={"modules_prefix": "modules"},
+                )
+            )
+            result = w.run(
+                "--harness",
+                "opencode",
+                "--harness",
+                "claude",
+                "--output",
+                str(out),
+                "install",
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((out / "AGENTS.md").is_file())
+            self.assertTrue((out / "CLAUDE.md").is_file())
 
     def test_project_scope_supports_multiple_harnesses(self) -> None:
         with WorkTree() as w:
