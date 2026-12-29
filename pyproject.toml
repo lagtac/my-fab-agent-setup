@@ -30,7 +30,7 @@ target-version = "py311"
 extend-exclude = ["src/modules"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM"]
+select = ["E", "F", "I", "UP", "B", "SIM", "ANN"]
 
 [tool.pyright]
 include = ["src", "scripts", "tests"]

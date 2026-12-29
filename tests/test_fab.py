@@ -68,7 +68,11 @@ CLAUDE_MANIFEST = {
 LIST_KEYS = ("rules", "agents", "commands", "skills", "profiles")
 
 
-def fab_toml(lists=None, config=None, assets=None) -> str:
+def fab_toml(
+    lists: dict[str, list[str]] | None = None,
+    config: dict[str, object] | None = None,
+    assets: dict[str, list[str]] | None = None,
+) -> str:
     """Emit a flat fab file with top-level lists before the semantic tables."""
     parts: list[str] = []
     for key in LIST_KEYS:
@@ -91,7 +95,12 @@ def write(path: Path, content: str) -> None:
     path.write_text(content, encoding="utf-8")
 
 
-def make_modules(root: Path, *, opencode=None, claude=None) -> Path:
+def make_modules(
+    root: Path,
+    *,
+    opencode: dict[str, object] | None = None,
+    claude: dict[str, object] | None = None,
+) -> Path:
     """Create a module tree with rules, agents, commands, skills, and manifests."""
     write(root / "rules" / "core" / "identity.md", "# Identity\n\nIdentity body.\n")
     write(root / "rules" / "core" / "plan.md", "# Plan\n\nPlan body.\n")
@@ -137,7 +146,7 @@ def run_fab(
 
 
 class WorkTree:
-    def __init__(self):
+    def __init__(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name)
         self.project = self.root / "project"
@@ -170,7 +179,7 @@ class WorkTree:
     def __enter__(self) -> WorkTree:
         return self
 
-    def __exit__(self, *exc) -> None:
+    def __exit__(self, *exc: object) -> None:
         self._tmp.cleanup()
 
 

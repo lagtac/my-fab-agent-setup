@@ -144,7 +144,7 @@ def merge(base: FabDoc, overlay: FabDoc) -> FabDoc:
         prefix = base.modules_prefix
         prefix_dir = base.base_dir
 
-    def pick(base_value, overlay_value):
+    def pick(base_value: list[str] | None, overlay_value: list[str] | None) -> list[str] | None:
         return overlay_value if overlay_value is not None else base_value
 
     merged_assets = dict(base.assets or {})

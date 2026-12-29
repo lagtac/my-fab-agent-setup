@@ -132,7 +132,7 @@ FIXTURES = COLLIDING + APART + AT_THRESHOLD + JUST_BELOW
 
 
 class CollisionSectionTest(unittest.TestCase):
-    def audit(self, work: Path, *args: str, skills=FIXTURES) -> str:
+    def audit(self, work: Path, *args: str, skills: tuple[tuple[str, str], ...] = FIXTURES) -> str:
         root = work / "root"
         root.mkdir(exist_ok=True)
         for name, description in skills:
@@ -224,7 +224,7 @@ class CollisionSectionTest(unittest.TestCase):
 
 
 class CheckModeTest(unittest.TestCase):
-    def fixture_root(self, work: Path, skills=FIXTURES) -> Path:
+    def fixture_root(self, work: Path, skills: tuple[tuple[str, str], ...] = FIXTURES) -> Path:
         root = work / "root"
         root.mkdir(parents=True, exist_ok=True)
         for name, description in skills:
@@ -419,7 +419,7 @@ class NamedTriggerTest(unittest.TestCase):
     BARE = 'Logs the work day. Trigger on "log the day" and "handoff".'
     QUALIFIED = 'Logs the work day. Trigger on "log the day" and "log a handoff".'
 
-    def fixture(self, work: Path, skills) -> Path:
+    def fixture(self, work: Path, skills: tuple[tuple[str, ...], ...]) -> Path:
         root = work / "root"
         root.mkdir(parents=True, exist_ok=True)
         for name, description, *rest in skills:

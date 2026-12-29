@@ -44,7 +44,7 @@ def run_editor(todo: str, plan: list[dict]) -> str:
 
 
 class SquashTodoTests(unittest.TestCase):
-    def test_marks_fixups_and_amends_after_each_group(self):
+    def test_marks_fixups_and_amends_after_each_group(self) -> None:
         todo = (
             "pick abc1234 feat: keep me\n"
             "pick 9ade9d4 fix: tar paths\n"
@@ -65,7 +65,7 @@ class SquashTodoTests(unittest.TestCase):
         )
         self.assertEqual(run_editor(todo, plan), expected)
 
-    def test_matches_by_prefix_when_todo_abbreviates_longer(self):
+    def test_matches_by_prefix_when_todo_abbreviates_longer(self) -> None:
         todo = "pick abc1234 feat: keep\npick 9ade9d4abc fix: tar\n"
         plan = [{"fixups": ["9ade9d4"], "message": "fix: tar"}]
         expected = (
@@ -75,7 +75,7 @@ class SquashTodoTests(unittest.TestCase):
         )
         self.assertEqual(run_editor(todo, plan), expected)
 
-    def test_leaves_unmatched_picks_untouched(self):
+    def test_leaves_unmatched_picks_untouched(self) -> None:
         todo = "pick abc1234 feat: keep\npick deadbeef refactor: keep\n"
         plan = [{"fixups": ["9999999"], "message": "fix: none"}]
         self.assertEqual(run_editor(todo, plan), todo)
