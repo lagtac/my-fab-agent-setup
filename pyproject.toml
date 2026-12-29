@@ -33,7 +33,7 @@ extend-exclude = ["src/modules"]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.pyright]
-include = ["src/fab", "src/rulebench", "tests", "scripts"]
+include = ["src", "scripts", "tests"]
 exclude = [".venv", "build", "src/modules"]
 typeCheckingMode = "basic"
 
