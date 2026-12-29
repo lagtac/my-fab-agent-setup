@@ -108,7 +108,7 @@ def build_plan(
     manifests: dict[str, Manifest],
     harnesses: list[str],
     scope: Scope,
-    output_root: Path,
+    output_roots: dict[str, Path],
     mode: InstallMode,
 ) -> list[PlanItem]:
     items: list[PlanItem] = []
@@ -130,6 +130,7 @@ def build_plan(
 
     for harness in harnesses:
         manifest = manifests[harness]
+        output_root = output_roots[harness]
 
         rules = composed[ArtifactKind.RULES]
         if rules:

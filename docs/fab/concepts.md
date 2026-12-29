@@ -71,9 +71,12 @@ install wraps the rules in the region; an existing file gets only the region
 replaced, or the region appended when the markers are absent.
 
 Scope is explicit: `--scope project` (default) installs into the project
-(`--output .`), `--scope global` installs into the harness global root and is
-limited to one harness per run. Project scope accepts multiple `--harness`.
-Scope changes only the destination and harness layout, not config discovery:
+(`--output .`), while `--scope global` installs each selected harness into its
+own resolved global root. Both scopes accept multiple `--harness` in one run.
+In global scope, `--output DIR` is allowed only when exactly one harness is
+selected; with more than one harness it is an input error, and in project scope
+it overrides the shared output root. Scope changes only the destination and
+harness layout, not config discovery:
 when `--scope global` runs from a directory with a `fab.toml`, that project
 config is still layered into the global install, so pass `--config` (for
 example `--config ~/.config/fab/fab.conf.toml`) or run outside the project.

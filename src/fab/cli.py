@@ -122,8 +122,8 @@ def execute(args: argparse.Namespace) -> int:
     if not harnesses:
         raise FabError("no harness selected: pass --harness or set [config] default_harnesses")
     scope = Scope(args.scope)
-    if scope == Scope.GLOBAL and len(harnesses) > 1:
-        raise FabError("global scope supports exactly one harness per invocation")
+    if scope == Scope.GLOBAL and args.output and len(harnesses) > 1:
+        raise FabError("global scope --output requires exactly one harness")
 
     manifests = {}
     for harness in harnesses:
@@ -133,12 +133,12 @@ def execute(args: argparse.Namespace) -> int:
 
     if args.output:
         output_root = resolve_path(args.output, Path.cwd())
+        output_roots = {harness: output_root for harness in harnesses}
     elif scope == Scope.PROJECT:
         output_root = Path.cwd()
+        output_roots = {harness: output_root for harness in harnesses}
     else:
-        output_root = resolve_global_root(manifests[harnesses[0]])
-
-    output_roots = {harness: output_root for harness in harnesses}
+        output_roots = {harness: resolve_global_root(manifests[harness]) for harness in harnesses}
 
     mode = InstallMode.LINK if args.link else InstallMode.COPY
     items = build_plan(
@@ -148,7 +148,7 @@ def execute(args: argparse.Namespace) -> int:
         manifests,
         harnesses,
         scope,
-        output_root,
+        output_roots,
         mode,
     )
 
