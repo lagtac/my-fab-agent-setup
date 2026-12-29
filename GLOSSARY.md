@@ -73,6 +73,10 @@ _Avoid_: client, platform
 The manifest and layout that map **artifacts** onto one **harness**.
 _Avoid_: driver, plugin
 
+**Default harnesses**:
+The harnesses a fab run targets when none are named on the command line.
+_Avoid_: default target, implicit harnesses
+
 ## Rules
 
 **Rule**:

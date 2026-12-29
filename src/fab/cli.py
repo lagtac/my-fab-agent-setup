@@ -56,7 +56,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         action="append",
         dest="harnesses",
         metavar="HARNESS",
-        help="target harness (repeatable)",
+        help="target harness (repeatable; replaces default_harnesses)",
     )
     parser.add_argument("command", choices=["install"], help="install command")
     parser.add_argument(
@@ -118,28 +118,27 @@ def execute(args: argparse.Namespace) -> int:
         raise FabError("modules_prefix is required in the root config or profile")
     modules_prefix = resolve_path(effective.modules_prefix, effective.base_dir)
 
-    if not args.harnesses:
-        raise FabError("at least one --harness is required")
+    harnesses = args.harnesses if args.harnesses else effective.default_harnesses
+    if not harnesses:
+        raise FabError("no harness selected: pass --harness or set [config] default_harnesses")
     scope = Scope(args.scope)
-    if scope == Scope.GLOBAL and args.output and len(args.harnesses) > 1:
+    if scope == Scope.GLOBAL and args.output and len(harnesses) > 1:
         raise FabError("global scope --output requires exactly one harness")
 
     manifests = {}
-    for harness in args.harnesses:
+    for harness in harnesses:
         manifests[harness] = load_manifest(modules_prefix / "_harnesses" / harness / "fab.json")
 
     composed = compose(effective)
 
     if args.output:
         output_root = resolve_path(args.output, Path.cwd())
-        output_roots = {harness: output_root for harness in args.harnesses}
+        output_roots = {harness: output_root for harness in harnesses}
     elif scope == Scope.PROJECT:
         output_root = Path.cwd()
-        output_roots = {harness: output_root for harness in args.harnesses}
+        output_roots = {harness: output_root for harness in harnesses}
     else:
-        output_roots = {
-            harness: resolve_global_root(manifests[harness]) for harness in args.harnesses
-        }
+        output_roots = {harness: resolve_global_root(manifests[harness]) for harness in harnesses}
 
     mode = InstallMode.LINK if args.link else InstallMode.COPY
     items = build_plan(
@@ -147,7 +146,7 @@ def execute(args: argparse.Namespace) -> int:
         effective.assets,
         modules_prefix,
         manifests,
-        args.harnesses,
+        harnesses,
         scope,
         output_roots,
         mode,

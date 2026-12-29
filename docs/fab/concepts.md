@@ -32,6 +32,14 @@ earlier layer. A `PROFILE` that sets `rules` therefore replaces inherited
 `rules`; list every rule you want, or reference profiles from its `profiles`
 list.
 
+Harness selection layers the same way. `[config] default_harnesses` is an
+optional list of harness names used when `--harness` is absent. Leaving the key
+unset is valid config; an explicit `--harness` replaces the defaults entirely
+rather than appending to them, and a run fails with an input error only when
+neither `default_harnesses` nor `--harness` selects a harness. A later layer's
+list replaces an earlier one, an absent key inherits, and
+`default_harnesses = []` clears an inherited value.
+
 ```sh
 # Discovered global + project config
 fab --harness opencode install
@@ -45,8 +53,10 @@ fab --harness opencode install \
 ```
 
 The canonical config lives at `src/config/fab.conf.toml`; it supplies
-`modules_prefix` and selects the default global profile. Symlink or copy it to
-`~/.config/fab/fab.conf.toml` on a fresh machine.
+`modules_prefix` and selects the default global profile, and leaves
+`default_harnesses` commented out and unset. Symlink or copy it to
+`~/.config/fab/fab.conf.toml` on a fresh machine; uncomment or set
+`default_harnesses` there to omit `--harness` on routine runs.
 
 ## Install modes
 
