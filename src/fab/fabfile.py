@@ -7,6 +7,7 @@ import tomllib
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
+from typing import cast
 
 from .errors import FabError
 
@@ -78,6 +79,14 @@ def load_fabfile(path: Path) -> FabDoc:
     return _parse(data, path)
 
 
+def _string_list(path: Path, label: str, value: object) -> list[str] | None:
+    if value is None:
+        return None
+    if not isinstance(value, list) or any(not isinstance(entry, str) for entry in value):
+        raise FabError(f"{path}: {label} must be a list of strings")
+    return cast("list[str]", value)
+
+
 def _parse(data: object, path: Path) -> FabDoc:
     if not isinstance(data, dict):
         raise FabError(f"{path}: fab file must be a table/object")
@@ -97,12 +106,9 @@ def _parse(data: object, path: Path) -> FabDoc:
     prefix = config.get("modules_prefix")
     if prefix is not None and not isinstance(prefix, str):
         raise FabError(f"{path}: [config] modules_prefix must be a string")
-    default_harnesses = config.get("default_harnesses")
-    if default_harnesses is not None and (
-        not isinstance(default_harnesses, list)
-        or any(not isinstance(entry, str) for entry in default_harnesses)
-    ):
-        raise FabError(f"{path}: [config] default_harnesses must be a list of strings")
+    default_harnesses = _string_list(
+        path, "[config] default_harnesses", config.get("default_harnesses")
+    )
     for key in config:
         if key not in {"modules_prefix", "default_harnesses"}:
             raise FabError(f"{path}: unknown [config] key {key!r}")
@@ -119,15 +125,9 @@ def _parse(data: object, path: Path) -> FabDoc:
             ):
                 raise FabError(f"{path}: [assets] {name} must be a list of strings")
 
-    lists: dict[str, list[str] | None] = {}
-    for key in LIST_KEYS:
-        value = data.get(key)
-        if value is None:
-            lists[key] = None
-        elif not isinstance(value, list) or any(not isinstance(entry, str) for entry in value):
-            raise FabError(f"{path}: {key} must be a list of strings")
-        else:
-            lists[key] = value
+    lists: dict[str, list[str] | None] = {
+        key: _string_list(path, key, data.get(key)) for key in LIST_KEYS
+    }
 
     return FabDoc(
         source=path,

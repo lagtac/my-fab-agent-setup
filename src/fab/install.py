@@ -33,6 +33,13 @@ class PlanAction(StrEnum):
     STRIP = "strip"
 
 
+@dataclass(frozen=True)
+class RunSelection:
+    scope: Scope
+    output_roots: dict[str, Path]
+    selected_kinds: set[ArtifactKind]
+
+
 @dataclass
 class PlanItem:
     harness: str
@@ -107,11 +114,12 @@ def build_plan(
     modules_prefix: Path,
     manifests: dict[str, Manifest],
     harnesses: list[str],
-    scope: Scope,
-    output_roots: dict[str, Path],
+    selection: RunSelection,
     mode: InstallMode,
-    selected_kinds: set[ArtifactKind],
 ) -> list[PlanItem]:
+    scope = selection.scope
+    output_roots = selection.output_roots
+    selected_kinds = selection.selected_kinds
     items: list[PlanItem] = []
     seen: dict[str, PlanItem] = {}
 
@@ -503,10 +511,11 @@ def _is_under(target: Path, root: Path) -> bool:
 def stale_removals(
     state: InstallState,
     desired_keys: set[Path],
-    scope: Scope,
-    output_roots: dict[str, Path],
-    selected_kinds: set[ArtifactKind],
+    selection: RunSelection,
 ) -> list[Path]:
+    scope = selection.scope
+    output_roots = selection.output_roots
+    selected_kinds = selection.selected_kinds
     full_selection = selected_kinds == set(ArtifactKind)
     removals: list[Path] = []
     for target, record in state.records.items():

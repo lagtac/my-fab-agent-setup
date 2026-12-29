@@ -10,6 +10,7 @@ from .errors import FabError
 from .fabfile import ArtifactKind, FabDoc, compose, load_fabfile, merge, resolve_path
 from .install import (
     InstallMode,
+    RunSelection,
     Scope,
     build_plan,
     load_state,
@@ -18,6 +19,14 @@ from .install import (
     stale_removals,
 )
 from .manifest import load_manifest, resolve_global_root
+
+KIND_FLAGS: tuple[tuple[ArtifactKind, str], ...] = (
+    (ArtifactKind.RULES, "rules"),
+    (ArtifactKind.AGENTS, "agents"),
+    (ArtifactKind.COMMANDS, "commands"),
+    (ArtifactKind.SKILLS, "skills"),
+    (ArtifactKind.ASSETS, "assets"),
+)
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -58,11 +67,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         metavar="HARNESS",
         help="target harness (repeatable; replaces default_harnesses)",
     )
-    parser.add_argument("--rules", action="store_true", help="select the rules kind")
-    parser.add_argument("--agents", action="store_true", help="select the agents kind")
-    parser.add_argument("--commands", action="store_true", help="select the commands kind")
-    parser.add_argument("--skills", action="store_true", help="select the skills kind")
-    parser.add_argument("--assets", action="store_true", help="select the assets kind")
+    for _kind, flag in KIND_FLAGS:
+        parser.add_argument(f"--{flag}", action="store_true", help=f"select the {flag} kind")
     parser.add_argument(
         "--all",
         dest="all_kinds",
@@ -77,21 +83,14 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         help="profile layered on top of the resolved config (overrides keys it defines)",
     )
     args = parser.parse_args(argv)
-    specific = (args.rules, args.agents, args.commands, args.skills, args.assets)
+    specific = (getattr(args, flag) for _kind, flag in KIND_FLAGS)
     if args.all_kinds and any(specific):
         parser.error("--all cannot be combined with a specific kind flag")
     return args
 
 
 def selected_kinds(args: argparse.Namespace) -> set[ArtifactKind]:
-    flags = (
-        (args.rules, ArtifactKind.RULES),
-        (args.agents, ArtifactKind.AGENTS),
-        (args.commands, ArtifactKind.COMMANDS),
-        (args.skills, ArtifactKind.SKILLS),
-        (args.assets, ArtifactKind.ASSETS),
-    )
-    selected = {kind for enabled, kind in flags if enabled}
+    selected = {kind for kind, flag in KIND_FLAGS if getattr(args, flag)}
     return selected if selected else set(ArtifactKind)
 
 
@@ -158,32 +157,33 @@ def execute(args: argparse.Namespace) -> int:
 
     composed = compose(effective)
 
+    output_root: Path | None
     if args.output:
         output_root = resolve_path(args.output, Path.cwd())
-        output_roots = {harness: output_root for harness in harnesses}
     elif scope == Scope.PROJECT:
         output_root = Path.cwd()
+    else:
+        output_root = None
+    if output_root is not None:
         output_roots = {harness: output_root for harness in harnesses}
     else:
         output_roots = {harness: resolve_global_root(manifests[harness]) for harness in harnesses}
 
     mode = InstallMode.LINK if args.link else InstallMode.COPY
-    kinds = selected_kinds(args)
+    selection = RunSelection(scope, output_roots, selected_kinds(args))
     items = build_plan(
         composed,
         effective.assets,
         modules_prefix,
         manifests,
         harnesses,
-        scope,
-        output_roots,
+        selection,
         mode,
-        kinds,
     )
 
     state = load_state()
     desired = {item.output for item in items}
-    removals = stale_removals(state, desired, scope, output_roots, kinds)
+    removals = stale_removals(state, desired, selection)
     reconcile(items, removals, state, args.force)
     save_state(state)
     return 0

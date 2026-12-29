@@ -99,7 +99,8 @@ opencode = ["opencode.json", "cli.json"]
 claude   = []
 ```
 
-Only the entries for harnesses selected with `--harness` are validated and
+Only the entries for the selected harnesses (those given with `--harness`, or
+`[config] default_harnesses` when `--harness` is absent) are validated and
 installed; entries for other harnesses are ignored.
 
 ## Install kind selection
