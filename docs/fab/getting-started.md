@@ -54,7 +54,8 @@ With Nix, `nix run .#fab -- --help` also works, but Nix is optional.
 ## 3. Point fab at the canonical config
 
 The canonical global config selects the default profile and the module prefix.
-Symlink it (or copy it to customize):
+Its optional `default_harnesses` key stays commented out; symlink it (or copy
+it to customize):
 
 ```sh
 mkdir -p ~/.config/fab
@@ -72,6 +73,12 @@ global root:
 fab --config ~/.config/fab/fab.conf.toml --scope global --harness opencode install
 fab --config ~/.config/fab/fab.conf.toml --scope global --harness claude install
 ```
+
+`default_harnesses` is optional: leaving it unset is valid config, and the run
+fails with an input error only when neither `default_harnesses` nor `--harness`
+selects a harness. Set `default_harnesses = ["opencode"]` in your config to
+omit `--harness`; an explicit `--harness` replaces the configured defaults
+rather than appending to them.
 
 `--scope global` changes only the destination and layout, not config discovery.
 When `--scope global` runs from a directory containing a `fab.toml` (such as
