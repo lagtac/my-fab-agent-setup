@@ -70,10 +70,10 @@ project's locked version.
 Versions come from the lockfile (`uv.lock`, `pnpm-lock.yaml`), never a global
 install. nix keeps no linter or formatter for the project's own code.
 
-The hook runs `make lint` only; typecheck and test belong to CI. A global
-`core.hooksPath` (scoped by `includeIf` in `~/.gitconfig`) dispatches to a
-repo's `.githooks/pre-commit` when present, so policy hooks and the tooling hook
-stay separate owners.
+The pre-commit hook runs `make lint` only; the pre-push hook runs `make check`.
+A global `core.hooksPath` (scoped by `includeIf` in `~/.gitconfig`) dispatches
+to a repo's `.githooks/pre-commit` and `.githooks/pre-push` when present, so
+policy hooks and the tooling hook stay separate owners.
 
 ## Record the check contract in AGENTS.md
 

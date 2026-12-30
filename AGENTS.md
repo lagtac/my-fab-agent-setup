@@ -32,26 +32,22 @@ into harness layouts.
 - `make lint` — lint the Python (the pre-commit hook runs this).
 - `make typecheck` — run pyright.
 - `make test` — run pytest.
-- `make check` — the gate: lint + typecheck + test.
+- `make check` — the gate: lint + typecheck + test (the pre-push hook runs this).
 - `nix develop` — enter the dev shell with the system tools (Python is
   uv-managed); run `make setup` inside it.
 - `nix flake check` — validate the flake and packaging (no Python tests; those
   run through the Makefile).
-- `fab --scope global --harness opencode install` — compose and install the global
-  config.
-- `nix run .#fab -- --scope global --harness opencode install` — run the packaged
-  `fab` CLI.
+- `uv run fab --harness opencode install` — compose this repo's project layout.
+- `uv run fab --config ~/.config/fab/fab.conf.toml --scope global --harness opencode install` — compose the global layout.
+- `nix run .#fab -- --config ~/.config/fab/fab.conf.toml --scope global --harness opencode install` — run the packaged `fab` CLI.
 - `uv run python scripts/skills_audit.py --check --root src/modules/skills` —
   check the skill corpus.
 - `nix run .#skills-audit -- <args>` — run the audit script from the flake.
 - `nix fmt` — format Nix files.
 
-## Git
-
-- Use Conventional Commits: `type(scope): lowercase summary`, for example `feat(src): add the global3 rules and review command`.
-- Common types are `feat`, `fix`, `refactor`, `docs`, and `chore`. The scope names the affected area, such as `src`, `harness`, `scripts`, `tests`, `skills`, `adr`, or `spec`.
-- Write the summary in the imperative, present tense, with no trailing period.
-- Keep one logical change per commit; commit regenerated skills audits separately.
+Any change under `src/modules/` requires a `fab` install before you finish. Run
+the project install for artifacts this repo installs, and run the global install
+for global rules, agents, and harness assets.
 
 ## Agent skills
 

@@ -46,7 +46,8 @@ make check  # lint + typecheck + test
 
 `nix develop` is optional: it provides the system tools (git, gawk, ripgrep);
 Python and the dev tools come from uv. Run `make setup` inside the shell. The
-global pre-commit hook runs `make lint` through `.githooks/pre-commit`.
+global pre-commit hook runs `make lint` through `.githooks/pre-commit`; the
+global pre-push hook runs `make check` through `.githooks/pre-push`.
 
 Run `fab` without installing it (development only):
 
