@@ -10,6 +10,8 @@ rules = [
 
 agents = ["agents/chat.md"]
 
+commands = ["commands/commit.md"]
+
 skills = []
 
 [config]
