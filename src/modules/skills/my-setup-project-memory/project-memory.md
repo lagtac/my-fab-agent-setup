@@ -18,7 +18,7 @@ Write each fact to one file, and link it from the others.
 | The day's work, decisions, and handoffs               | `WORKLOG.md`   | `my-worklog`              | you log the day or a handoff                     |
 | A user-visible change                                 | `CHANGELOG.md` | `my-changelog-management` | a user-visible change lands, or a release is cut |
 
-When a request names no single file (for example, "update project memory"), ask which of the four files to update.
+When a request names no single file (for example, "update project memory"), update all four files, routing each fact to its file and leaving a file unchanged when nothing new belongs there. Asking which file stalls the common request.
 
 A roadmap row is one initiative with one outcome and a spec link, or `no spec yet`. Work items and dependencies live outside these four files; the project-memory skills do not read or modify them. The worklog records refactors, tests, lint, and internal docs when you log the day or a handoff.
 
