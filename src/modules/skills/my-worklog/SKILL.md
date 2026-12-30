@@ -12,7 +12,7 @@ description: >
 
 ## The file
 
-Read `../my-project-memory/lifecycle.md` for the shared rules: file path and file conventions. The worklog is the file with dated day headings.
+Read `../my-setup-project-memory/lifecycle.md` for the shared rules: file path and file conventions. The worklog is the file with dated day headings.
 
 Shape:
 
@@ -57,6 +57,6 @@ Done when every match is listed with the day it belongs to.
 
 ## 4. Create the file
 
-Create on the first edit request, using the shape above. A read request gets one line saying the project has no worklog yet, plus an offer to create the file. File conventions (front-matter, the `project lifecycle` listing in `AGENTS.md`, "no project here") are in `../my-project-memory/lifecycle.md`.
+Create on the first edit request, using the shape above. A read request gets one line saying the project has no worklog yet, plus an offer to create the file. File conventions (front-matter, the `project lifecycle` listing in `AGENTS.md`, "no project here") are in `../my-setup-project-memory/lifecycle.md`.
 
 Done when the file exists at the resolved path under a `# Worklog` title, with today's heading and the session's bullets.

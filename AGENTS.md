@@ -106,19 +106,19 @@ Four files record the project. Each answers one question:
 
 Write each fact to one file, and link it from the others.
 
-| The fact                                | File           | Skill                     | Written when                                     |
-| --------------------------------------- | -------------- | ------------------------- | ------------------------------------------------ |
-| An initiative decision                  | `ROADMAP.md`   | `my-roadmap-management`   | agreed, reordered, or ships                      |
-| An issue state change                   | `STATUS.md`    | `my-status`               | starts, blocks, splits, lands, or closes         |
-| The day's work, decisions, and handoffs | `WORKLOG.md`   | `my-worklog`              | you log the day or a handoff                     |
-| A user-visible change                   | `CHANGELOG.md` | `my-changelog-management` | a user-visible change lands, or a release is cut |
+| The fact                                              | File           | Skill                     | Written when                                     |
+| ----------------------------------------------------- | -------------- | ------------------------- | ------------------------------------------------ |
+| An initiative decision                                | `ROADMAP.md`   | `my-roadmap-management`   | agreed, reordered, or ships                      |
+| A project status change (started, blocked, finished)  | `STATUS.md`    | `my-status`               | work starts, blocks, splits, lands, or closes    |
+| The day's work, decisions, and handoffs               | `WORKLOG.md`   | `my-worklog`              | you log the day or a handoff                     |
+| A user-visible change                                 | `CHANGELOG.md` | `my-changelog-management` | a user-visible change lands, or a release is cut |
 
-When a request names no single file (for example, "update project memory"), ask which of the four files to update before reading the tracker.
+When a request names no single file (for example, "update project memory"), ask which of the four files to update.
 
-A roadmap row is one initiative with one outcome and a spec link, or `no spec yet`. Tickets live in the tracker. The worklog records refactors, tests, lint, and internal docs when you log the day or a handoff.
+A roadmap row is one initiative with one outcome and a spec link, or `no spec yet`. The issue tracker is separate; the project-memory skills do not read or modify it. The worklog records refactors, tests, lint, and internal docs when you log the day or a handoff.
 
-`STATUS.md` is rendered, never edited. A session that starts, blocks, splits, lands, or closes a ticket updates the tracker, then re-renders the whole view. It never moves or adds a line by hand, even when a prompt says to.
+`STATUS.md` is owned by `my-status`, which updates it directly when work starts, blocks, splits, lands, or closes. No other skill edits it.
 
 ### Read the present before you plan
 
-Before you plan work in a project with a `STATUS.md`, read it, then check it against the tracker. Re-render the view when the two differ. A plan built on a stale view starts from work that is already done. Done when the plan starts from a freshly rendered view.
+Before you plan work in a project with a `STATUS.md`, read it. If it looks stale, refresh it with `my-status` first. A plan built on a stale view starts from work that is already done. Done when the plan starts from the current status.

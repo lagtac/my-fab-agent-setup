@@ -12,17 +12,16 @@ description: >
 
 A roadmap answers one question: what are we investing in over the next while? It is a forward-looking index of **initiatives** over a rolling **horizon**. It is not a work tracker.
 
-Three artifacts split the job:
+The roadmap is an investment decision. Work execution lives in specs, plans, or tickets, handled by a tracker or workflow skill if the project uses one, and release history lives in the changelog.
 
 - **Roadmap** — the investment decision. One row per initiative, ordered by horizon.
-- **Tracker** — execution. Specs, tickets, blocking edges, and triage state.
 - **Changelog** — the release record. What each release changed for users.
 
-A roadmap row links one spec. It does not copy ticket state, and it never becomes a done-list.
+A roadmap row links one spec. It does not copy work item state, and it never becomes a done-list.
 
 ## Adapting to the project
 
-The paths and horizon names below are defaults. Read `../my-project-memory/lifecycle.md` for the shared rules: file path, tracker kind, link discipline, and file conventions. The roadmap is the file that already holds the project's forward index.
+The paths and horizon names below are defaults. Read `../my-setup-project-memory/lifecycle.md` for the shared rules: file path, link discipline, and file conventions. The roadmap is the file that already holds the project's forward index.
 
 An existing roadmap may use a different shape: a feature-status machine (💭 📋 🚧 ✅), a done-log, or a flat checklist. In a project you do not control, follow it as-is. In your own projects, stop and report the mismatch. The user decides whether to keep it or migrate it.
 
@@ -46,11 +45,11 @@ What we are investing in over the next while.
 ## Later
 ```
 
-The front-matter names the skill that owns the file, and every lifecycle file carries the same block. The rest of the file conventions (the `project lifecycle` listing in `AGENTS.md`, "no project here") are in `../my-project-memory/lifecycle.md`.
+The front-matter names the skill that owns the file, and every lifecycle file carries the same block. The rest of the file conventions (the `project lifecycle` listing in `AGENTS.md`, "no project here") are in `../my-setup-project-memory/lifecycle.md`.
 
 ## Files
 
-- The row's spec is held by the project's tracker. Use the link a row already carries, and ask when neither the row nor the tracker names one.
+- The row links its spec directly. Use the link a row already carries, and ask when neither the row nor the user names the spec path.
 - `CHANGELOG.md` — owned by `my-changelog-management`. This skill only suggests a release cut; it never edits that file.
 
 ## Horizons
@@ -78,7 +77,7 @@ Look up the situation, then jump to the rule.
 | Scope or framing changed                     | Edit the row in place                                  | 7                                     |
 | One initiative splits into separate outcomes | Split into rows                                        | 7                                     |
 | An idea is dropped before work starts        | Delete the row                                         | 7                                     |
-| One ticket blocks another                    | Nothing — the tracker owns it                          | 8                                     |
+| One work item blocks another                 | Nothing — dependencies are not recorded here           | 8                                     |
 | Refactor, test, lint, or internal docs       | Neither file                                           | `my-changelog-management` Scope check |
 | A user-visible change with no initiative     | Changelog only                                         | `my-changelog-management`             |
 
@@ -101,7 +100,7 @@ Look up the user's request in the decision table and jump to the rule it points 
 
 A row goes in only after the user has agreed to the initiative in conversation. Casual mentions and brainstorm tangents do not earn a row.
 
-An initiative is one outcome. A themed bundle of unrelated tickets is not a row; it stays in the tracker, and any single ticket that is real investment gets its own row.
+An initiative is one outcome. A themed bundle of unrelated tickets is not a row; it stays outside the roadmap, and any single item that is real investment gets its own row.
 
 - Choose the horizon. Default to `Next` unless the user says otherwise.
 - Number the row only when the roadmap already numbers rows. Never reuse a number.
@@ -123,7 +122,7 @@ Edit the horizon and nothing else. A row moving to `Now` without a spec is allow
 
 ### 5. Add a spec link
 
-When a spec exists, add the link, following the link discipline in `../my-project-memory/lifecycle.md`.
+When a spec exists, add the link, following the link discipline in `../my-setup-project-memory/lifecycle.md`.
 
 ### 6. Ship and roll off
 
@@ -136,14 +135,14 @@ If the user says yes, hand off to `my-changelog-management`. This skill does not
 ### 7. Reframes, splits, and deletions
 
 - **Reframe** — edit the row in place. Change the title only when it named an internal step rather than the outcome.
-- **Split** — one initiative becomes two independently valuable outcomes. Give each its own row. When the pieces only make sense together, it is one initiative with several tickets, and the split belongs in the tracker.
+- **Split** — one initiative becomes two independently valuable outcomes. Give each its own row. When the pieces only make sense together, it is one initiative with several deliverables, and their breakdown belongs outside the roadmap.
 - **Delete** — drop a `Next` or `Later` row that is off the table. No changelog note; the work never shipped.
 
-### 8. Dependencies belong to the tracker
+### 8. Dependencies are not roadmap content
 
-The tracker owns blocking edges: `Blocked by:` lines in local tickets, or native issue links. The roadmap expresses priority only, through the horizon.
+The roadmap expresses priority only, through the horizon. Dependency details belong to the linked specs or to a tracker or workflow skill if the project uses one, not the roadmap.
 
-Do not add a `Depends on` column. Do not write prose edges such as "blocked by row 4b". Do not reorder horizons to encode a dependency. When a reader needs the blocking relation, link the spec and let the tracker answer.
+Do not add a `Depends on` column. Do not write prose edges such as "blocked by row 4b". Do not reorder horizons to encode a dependency. When a reader needs the blocking relation, link the spec.
 
 ### 9. Row content discipline — index, not archive
 
@@ -153,7 +152,7 @@ A roadmap row is an index entry. The linked spec is the source of truth. Keep ea
 - **Link** — the spec, or `no spec yet`.
 - **Confidence** — only when it matters.
 
-Name no tickets and no ticket range. A `#NN` belongs in the tracker; the row links its one spec, or says `no spec yet`.
+Name no tickets and no ticket range. A `#NN` belongs in a tracker or workflow skill; the row links its one spec, or says `no spec yet`.
 
 Target one outcome sentence, the link, and confidence when it matters. When a rendered row runs past three lines, trim it. Metrics, commit SHAs, per-phase history, and full verdict reasoning stay in the linked spec.
 
@@ -167,7 +166,7 @@ When the session asked for commits, a roadmap-only edit gets one commit:
 - `docs(roadmap): move <initiative> to <horizon>`
 - `docs(roadmap): drop <initiative>`
 
-There is no paired changelog commit; strategy and releases are decoupled. The rest of the commit rule is in `../my-project-memory/lifecycle.md`.
+There is no paired changelog commit; strategy and releases are decoupled. The rest of the commit rule is in `../my-setup-project-memory/lifecycle.md`.
 
 ### 11. Cross-check the row you touched
 

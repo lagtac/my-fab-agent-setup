@@ -29,7 +29,7 @@ Done when you have named the reader, or stopped.
 
 ### 2. Find the home
 
-Read `../my-project-memory/lifecycle.md` for the shared rules: file path, tracker kind, link discipline, and file conventions. The changelog is the file that already records releases.
+Read `../my-setup-project-memory/lifecycle.md` for the shared rules: file path, link discipline, and file conventions. The changelog is the file that already records releases.
 
 Then open the file and find the current `## [Unreleased]` block, or its equivalent. Keep the existing subsection names and date form. When the project has no changelog and the user wants one, offer a Keep a Changelog header. Add it once they accept.
 
@@ -37,7 +37,7 @@ Done when you know the file path and the block you will edit.
 
 ### 3. Write the entry
 
-One bullet per change, past tense, in the reader's language, terse. Name the delta: the change in behaviour or contract the reader gets. Link the spec or plan when one exists, taken from the tracker or the roadmap row.
+One bullet per change, past tense, in the reader's language, terse. Name the delta: the change in behaviour or contract the reader gets. Link the spec or plan when one exists, using the roadmap row or the change's own reference.
 
 Rewrite for the reader instead of copying the linked doc. Metrics, commit SHAs, per-phase detail, and verdict reasoning stay in that doc, which remains the source of truth.
 
@@ -98,7 +98,7 @@ Link the spec. Done when the subsection reads as a summary and carries that link
 
 ### 7. Link discipline
 
-Follow the link discipline in `../my-project-memory/lifecycle.md`. An entry for a deleted doc stays unlinked: keep the filename as plain text so the historical entry still reads.
+Follow the link discipline in `../my-setup-project-memory/lifecycle.md`. An entry for a deleted doc stays unlinked: keep the filename as plain text so the historical entry still reads.
 
 ### 8. Cross-check before the commit
 
@@ -115,4 +115,4 @@ When the session asked for commits:
 - **A release cut**: one commit, `docs(changelog): cut release YYYY-MM-DD`.
 - **Commit `CHANGELOG.md` alone.** A roadmap change lands in its own commit, so a reader who bisects `main` never needs the two together.
 
-Done when `git show --stat HEAD` lists `CHANGELOG.md` and nothing else. The rest of the commit rule is in `../my-project-memory/lifecycle.md`.
+Done when `git show --stat HEAD` lists `CHANGELOG.md` and nothing else. The rest of the commit rule is in `../my-setup-project-memory/lifecycle.md`.

@@ -15,7 +15,7 @@ Run this skill once from the project root.
 Read the project root and find these facts:
 
 - Which of `CLAUDE.md` and `AGENTS.md` exists, and whether either file holds a project-memory section at any heading depth.
-- Whether the project keeps a `.scratch/` tracker, a `docs/agents/` setup, or a `STATUS.md`.
+- Whether the project already has any of the four project-memory files, such as a `STATUS.md`.
 
 Done when you know which file to edit and whether the rule is present.
 

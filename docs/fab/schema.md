@@ -59,7 +59,7 @@ is a list of module paths, relative to `modules_prefix`:
 rules    = ["rules/core/identity.md"]
 agents   = ["agents/reviewer.md"]
 commands = ["commands/commit.md"]
-skills   = ["skills/my-project-memory/"]
+skills   = ["skills/my-setup-project-memory/"]
 ```
 
 - A path may name a file or a directory; it resolves relative to
@@ -154,7 +154,7 @@ tables:
 rules    = ["rules/core/identity.md", "rules/contexts/engineering.md", "rules/core/terminal.md"]
 agents   = ["agents/reviewer.md"]
 commands = ["commands/commit.md"]
-skills   = ["skills/my-coding/", "skills/my-project-memory/"]
+skills   = ["skills/my-coding/", "skills/my-setup-project-memory/"]
 
 [config]
 modules_prefix = "~/workspace/projects/my-fab-agent-setup/src/modules"
@@ -173,7 +173,7 @@ profiles = [
 
 rules    = ["rules/contexts/engineering.md", "rules/core/terminal.md"]
 agents   = ["agents/reviewer.md"]
-skills   = ["skills/my-coding/", "skills/my-project-memory/"]
+skills   = ["skills/my-coding/", "skills/my-setup-project-memory/"]
 
 [config]
 modules_prefix = "~/workspace/projects/my-fab-agent-setup/src/modules"
