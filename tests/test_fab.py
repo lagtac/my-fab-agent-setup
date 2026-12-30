@@ -156,6 +156,9 @@ def run_fab(
         "HOME": str(home),
         "XDG_STATE_HOME": str(state_home),
     }
+    # Keep the harness global roots inside the temporary home; CI exports these.
+    env.pop("XDG_CONFIG_HOME", None)
+    env.pop("OPENCODE_CONFIG_DIR", None)
     return subprocess.run(
         [sys.executable, "-m", "fab", *args],
         capture_output=True,
