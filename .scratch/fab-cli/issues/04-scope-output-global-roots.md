@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — All artifact kinds, both harnesses, and link mode
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `--scope project` (default) and `--scope global` are explicit; scope is never inferred from the output path.
 - [ ] `--output` defaults to `.` for project scope and to the manifest's first resolvable global root for global scope.

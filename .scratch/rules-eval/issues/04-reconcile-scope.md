@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] The out-of-scope line is reworded in both the parent spec and the wayfinder map.
 - [x] The developer-starts-each-stage and platform-enforces-gates decisions are left untouched.

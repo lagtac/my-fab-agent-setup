@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — `fab` package, CLI surface, harness adapter manifest, rules-only install
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `fab.json` manifests drive `project` layouts for instructions, agents, commands, skills, and assets, for opencode and claude.
 - [ ] Agents, commands, skills, and assets install unchanged, with file and skill directory names taken from source basenames and assets preserving paths below `assets_root`.

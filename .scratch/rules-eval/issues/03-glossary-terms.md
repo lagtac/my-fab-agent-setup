@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] `Rule` is defined as one directive, no longer conflated with the file it lives in.
 - [x] `Rule module` and `Promotion` are present with tight definitions.

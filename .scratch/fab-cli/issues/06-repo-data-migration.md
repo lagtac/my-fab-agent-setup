@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — All artifact kinds, both harnesses, and link mode; 03 — Profile references and recursive composition
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `src/profiles/**` converted to the flat schema with current module paths (`rules/core/...` and the actual skill directory names).
 - [ ] `src/config/fab.conf.json` replaced with a canonical `src/config/fab.conf.toml` pointing at `src/profiles/`.

@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `fab` runs as `python3 -m fab` with the full argument surface: `--config`, `--output`, `--scope`, `--force`, repeatable `--harness`, and the required `link`/`copy` subcommand, with `-h` reserved for help and options accepted before or after the subcommand.
 - [ ] A flat fab file's `[config]` (including `modules_prefix`) and top-level `rules` are parsed; `[profile.*]` wrappers, unknown keys, and wrong types are input errors.

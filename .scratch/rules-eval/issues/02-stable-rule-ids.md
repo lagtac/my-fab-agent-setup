@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (Rule bench — toggle and verdict)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] Each rule module exposes a stable id per rule, in the bench's parse format.
 - [x] Existing engineering-rule ids are unchanged; other modules gain ids with no content rewording.

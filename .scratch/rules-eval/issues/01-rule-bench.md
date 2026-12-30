@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] Given a rule id, the bench deterministically emits both variant instruction files.
 - [x] Given evidence where the candidate passes and the baseline does not, the bench returns keep; given no measurable effect and a token cost, it returns drop.

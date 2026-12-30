@@ -4,7 +4,7 @@
 
 **Blocked by:** 05 — Install state, reconciliation, and safety; 06 — Repo data migration to the flat schema and fab manifests
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `scripts/build_config.py` and `scripts/link_config.py` and their tests removed; `scripts/skills_audit.py` and its tests kept.
 - [ ] Committed `build/` outputs and the config-drift flake check removed.

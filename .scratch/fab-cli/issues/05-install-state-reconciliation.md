@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 — Profile references and recursive composition; 04 — Project vs global scope, output, global roots, single/multi harness
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Installed targets are recorded under XDG state keyed by resolved absolute output path, scope, and harness, with mode, source, and fingerprint.
 - [ ] Reruns are idempotent; owned targets matching their fingerprint are updated, and switching modes replaces an owned target safely.

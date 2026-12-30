@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — All artifact kinds, both harnesses, and link mode
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `profiles` references resolve recursively; referenced profiles compose first in order, then the document's own lists append.
 - [ ] A profile reached multiple times composes once; cycles fail with the reference chain shown.
