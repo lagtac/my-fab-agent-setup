@@ -19,9 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Project-memory skills (`my-status`, `my-worklog`, `my-roadmap`, `my-changelog`) with shared lifecycle conventions and one-time `my-setup-project-memory` setup. See [the spec](.scratch/project-status-skills/spec.md).
 - New agent skills and commands including `my-deep-research`, `my-tutor`, `my-arch-diagrams`, `my-dev-env`, `my-coding`, the read-only `chat` agent, `/implement`, and the Claude Code superpowers-wrapper plugin.
 - Makefile check layer (`make setup`, `format`, `lint`, `typecheck`, `test`, `check`), CI workflow running it, `uv`-managed Python tooling, and Nix packages and apps for `fab` and the skills audit.
+- `scripts/rules_audit.py`, which reports the last rule ID, the distinct rule count, and duplicate rule definitions across rule modules and skills, and exits non-zero on duplicates.
+- The `/commit` command in the global config.
 
 ### Changed
 
+- The `/commit` and `/push` commands now cover the Conventional Commits fallback, branch checks on `main`, preserving unrelated changes, expecting pre-push hook checks, and reporting pushed commits.
 - Project-memory skills are independent of the issue tracker: `my-status` owns and updates `STATUS.md` directly, and the roadmap, worklog, and changelog skills no longer resolve or read tracker state. See [ADR-0011](docs/adr/0011-project-memory-is-independent-of-the-tracker.md).
 - **BREAKING** `fab` uses a single `install` command; `--link` selects symlink mode for non-rule artifacts instead of a separate `link` subcommand.
 - `fab` global scope installs multiple harnesses into their own global roots in one run; `--output` remains valid there only with one harness.
