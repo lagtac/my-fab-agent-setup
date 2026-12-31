@@ -5,9 +5,11 @@ model: opencode-go/deepseek-v4.1-flash#low
 
 # Commit
 
-The project's `AGENTS.md`, `CLAUDE.md` and `CLAUDE.local.md` set the rules for types, scopes, trailers and CHANGELOG entries. Read them and let them win over anything here. Run `git log --oneline -20` to see whether this project uses scopes.
+The project's `AGENTS.md`, `CLAUDE.md` and `CLAUDE.local.md` set the rules for types, scopes, trailers and CHANGELOG entries. Read them and let them win over anything here. Where the project is silent, use Conventional Commits: `type(scope): sentence`, imperative, no trailing period, with a common type such as `feat`, `fix`, `refactor`, `docs` or `chore`. Run `git log --oneline -20` to see whether this project uses scopes.
 
-**Group.** One commit per coherent change. When the diff covers unrelated work, split it.
+**Branch check.** If the current branch is `main` or `master` and the change is larger than a small fix, stop and ask whether to create a branch first (R40). Small fixes may commit to `main`.
+
+**Group.** One commit per coherent change. When the diff covers unrelated work, split it. Leave unrelated existing changes alone; never revert or stash them (R89).
 
 **Show the plan first.** List the groups with their exact commit messages before the first commit. Then commit without asking again.
 
