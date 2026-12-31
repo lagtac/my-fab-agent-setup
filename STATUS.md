@@ -4,11 +4,11 @@ skill: my-status
 
 # Status
 
-Updated: 2026-12-30
+Updated: 2026-12-31
 
 ## Present state
 
-The source of my agent configuration; `fab` composes the module corpora into OpenCode and Claude Code layouts, and 152 of 153 tests pass (the canonical config's `default_harnesses` breaks one harness-error test). [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+The source of my agent configuration; `fab` composes the module corpora into OpenCode and Claude Code layouts, the rules audit reports rule ID health, and all 159 tests pass. [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 ## Active
 
