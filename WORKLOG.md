@@ -17,3 +17,11 @@ skill: my-worklog
 - Fixed the lifecycle reference in the four project-memory skills to `../my-setup-project-memory/lifecycle.md` in both the canonical modules and the installed copies.
 - Decision: project memory and the issue tracker have separate ownership; `my-status` updates `STATUS.md` directly rather than rendering tracker state, so neither system silently goes stale from the other.
 - Handoff: accept or revise proposed [ADR-0011](docs/adr/0011-project-memory-is-independent-of-the-tracker.md); `make test` currently fails `test_canonical_and_repo_configs_are_valid_without_default_harnesses` because `src/config/fab.conf.toml` now sets `default_harnesses`.
+
+## 2026-12-31
+
+- 2026-12-30: Added `scripts/rules_audit.py` and process-level tests to report the last rule ID, distinct rule count, and duplicate rule definitions across rule modules and skills; kept definition-only matching and duplicate file/line locations while compressing extraction to a generator.
+- 2026-12-30: Fixed test harness environment leakage so the full suite passes (159 tests), and added the `/commit` command to the global config with updated commit and push guidance for branch checks, preserving unrelated changes, pre-push hooks, and push reporting.
+- Decision: the rules audit scans all of `src/modules` and counts only directive definitions, because rules moved into skills retain their IDs and prose references should not count as rules.
+- Refreshed project memory: updated `STATUS.md` with the passing test count and recorded the rules audit and command guidance in `CHANGELOG.md`.
+- Handoff: the unblocked frontier remains the new-global-architecture audits `01-audit-current-setup`, `02-platform-behaviour-checks`, and `03-tracking-conventions-audit` under `.scratch/new-global-architecture/issues/`.
