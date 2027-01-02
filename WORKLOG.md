@@ -25,3 +25,10 @@ skill: my-worklog
 - Decision: the rules audit scans all of `src/modules` and counts only directive definitions, because rules moved into skills retain their IDs and prose references should not count as rules.
 - Refreshed project memory: updated `STATUS.md` with the passing test count and recorded the rules audit and command guidance in `CHANGELOG.md`.
 - Handoff: the unblocked frontier remains the new-global-architecture audits `01-audit-current-setup`, `02-platform-behaviour-checks`, and `03-tracking-conventions-audit` under `.scratch/new-global-architecture/issues/`.
+
+## 2027-01-02
+
+- 2027-01-02: Moved the `my-dev-env` Python and TypeScript scaffolds into the skill under `scaffolds/`, added repo-local `.githooks/pre-commit` and `.githooks/pre-push` to each scaffold, and rewrote the hook guidance to resolve an effective `core.hooksPath` or fall back to a repo-local one set by `make setup` (0b2c8a7).
+- Decision: scaffolds ship inside `my-dev-env` and hooks stay repo-local, so a project works in any location without a global `core.hooksPath` dispatcher.
+- Enabled `default_harnesses = ["opencode"]` and added `commands/push.md` to the canonical global config, and updated the canonical config test to expect the default harness.
+- Handoff: run the global `fab` install for the config change; the `my-dev-env` scaffolds need no follow-up.
