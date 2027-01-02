@@ -580,7 +580,7 @@ class DefaultHarnessesTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("# Identity", (w.project / "AGENTS.md").read_text())
 
-    def test_canonical_and_repo_configs_are_valid_without_default_harnesses(self) -> None:
+    def test_canonical_config_defaults_to_opencode_and_repo_config_requires_harness(self) -> None:
         with WorkTree() as w:
             canonical = SRC / "config" / "fab.conf.toml"
             overlay = w.root / "overlay.toml"
@@ -588,12 +588,7 @@ class DefaultHarnessesTest(unittest.TestCase):
                 overlay,
                 fab_toml(config={"modules_prefix": str(SRC.parent / "src" / "modules")}),
             )
-            missing = w.run("--config", str(canonical), "install", str(overlay))
-            self.assertEqual(missing.returncode, 2, missing.stderr)
-            self.assertIn("harness", missing.stderr)
-            installed = w.run(
-                "--config", str(canonical), "--harness", "opencode", "install", str(overlay)
-            )
+            installed = w.run("--config", str(canonical), "install", str(overlay))
             self.assertEqual(installed.returncode, 0, installed.stderr)
             self.assertTrue((w.project / "AGENTS.md").is_file())
 

@@ -10,10 +10,10 @@ rules = [
 
 agents = ["agents/chat.md"]
 
-commands = ["commands/commit.md"]
+commands = ["commands/commit.md", "commands/push.md"]
 
 skills = []
 
 [config]
 modules_prefix = "~/workspace/projects/my-fab-agent-setup/src/modules"
-#default_harnesses = ["opencode"]
+default_harnesses = ["opencode"]
