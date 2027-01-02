@@ -31,6 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **BREAKING** install-state records now include `kind`; older `fab` versions reject state written with the new field. Legacy records without `kind` still load. See [the spec](.scratch/fab-default-harnesses-and-kinds/spec.md).
 - Composed rules no longer include the generated-file comment inside the rules region.
 - The rule corpus is split into core, context, language, and tooling modules; coding rules moved to the `my-coding` skill. See [the rules spec](.scratch/rules-eval/spec.md).
+- The `my-dev-env` skill ships its Python and TypeScript scaffolds inside the skill, with repo-local pre-commit and pre-push hooks and hook-install guidance that works without a global `core.hooksPath` dispatcher.
 - The canonical global config and profiles moved to the flat fab schema under `src/`, with harness adapter manifests.
 
 ### Fixed
