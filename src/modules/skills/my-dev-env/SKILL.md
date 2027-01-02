@@ -48,9 +48,10 @@ An earlier layer wins; a later layer is only a fallback.
 ## Pick the checks
 
 The check layer follows the same one-owner rule. The `Makefile` is the single
-entry point — no second command runs a check. Scaffolds live in
-`~/workspace/projects/scaffolds/` (`python/`, `ts/`); copy one to start a project.
-Each ships a `flake.nix` dev shell for the nix variant (see "The nix boundary").
+entry point — no second command runs a check. Scaffolds live in `scaffolds/`
+next to this `SKILL.md` (`python/`, `ts/`); copy one — including its hidden
+`.githooks/` directory and executable bits — to start a project. Each ships a
+`flake.nix` dev shell for the nix variant (see "The nix boundary").
 
 | Stack | Lint + format | Types | Tests | Entry point |
 | --- | --- | --- | --- | --- |
@@ -71,9 +72,29 @@ Versions come from the lockfile (`uv.lock`, `pnpm-lock.yaml`), never a global
 install. nix keeps no linter or formatter for the project's own code.
 
 The pre-commit hook runs `make lint` only; the pre-push hook runs `make check`.
-A global `core.hooksPath` (scoped by `includeIf` in `~/.gitconfig`) dispatches
-to a repo's `.githooks/pre-commit` and `.githooks/pre-push` when present, so
-policy hooks and the tooling hook stay separate owners.
+Both live in the repo as `.githooks/pre-commit` and `.githooks/pre-push`, so
+tooling hooks stay separate from any global policy hooks. `make setup` applies
+the repo-local fallback below when no effective `core.hooksPath` is set, so
+fresh clones without a global dispatcher get hooks automatically.
+
+### Install the hooks
+
+Works in any repo location; never assume a workspace directory.
+
+1. Check that `.githooks/pre-commit` and `.githooks/pre-push` exist and are
+   executable. If either is missing or not executable, stop and tell the user
+   to copy both from the skill's `scaffolds/<stack>/.githooks/` and make them
+   executable; do not write hook contents yourself.
+2. Resolve the effective hooks path from the repo root:
+   `git config --show-origin --get core.hooksPath`.
+   - If set: verify the directory exists and dispatches to the repo's
+     `.githooks/` hooks. Rely on it and do not set a repo-local override. Stop
+     and report if it is missing or does not dispatch.
+   - If unset: set the repo-local fallback
+     `git config --local core.hooksPath .githooks`.
+3. Never modify global git config. A machine-level dispatcher (for example via
+   `includeIf`) is optional environment policy; the repo-local fallback is the
+   default.
 
 ## Record the check contract in AGENTS.md
 

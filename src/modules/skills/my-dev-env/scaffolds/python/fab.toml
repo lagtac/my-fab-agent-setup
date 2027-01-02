@@ -1,0 +1,23 @@
+# Agent rules for this project, composed into the harness layout.
+#
+# 1. Fill in modules_prefix below (see [config]).
+# 2. Run from the project root:
+#      fab --harness opencode copy     (or --harness claude)
+
+rules = [
+  "rules/core/identity.md",
+  "rules/engineering/engineering.md",
+  "rules/engineering/engineering-rules-journal.md",
+  "rules/engineering/simplicity.md",
+  "rules/contexts/coding.md",
+  "rules/tooling/check-layer.md",
+  "rules/languages/py.md",
+]
+
+skills = ["skills/my-dev-env/"]
+
+[config]
+# Path to your fab checkout's `src/modules` (absolute or `~`), e.g.
+#   modules_prefix = "/path/to/my-fab-agent-setup/src/modules"
+# Delete this block to inherit the value from ~/.config/fab/fab.conf.toml.
+modules_prefix = "<fab-checkout>/src/modules"
